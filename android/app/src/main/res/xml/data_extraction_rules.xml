@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. The workouts and settings never go to the cloud.
+     There is no <device-transfer> section, so a direct transfer to a new phone copies them. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+    </cloud-backup>
+</data-extraction-rules>
