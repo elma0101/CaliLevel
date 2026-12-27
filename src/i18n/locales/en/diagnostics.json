@@ -2,5 +2,19 @@
   "title": "Diagnostics",
   "open": "Open diagnostics",
   "intro": "Tools for testing. This page is only in test builds.",
-  "testLanguage": "Test language"
+  "testLanguage": "Test language",
+  "storage": {
+    "title": "Storage",
+    "type": "Storage type",
+    "version": "Database version",
+    "sessions": "Number of workouts",
+    "saveOne": "Save a test workout",
+    "saveMany": "Save {{count, number}} test workouts",
+    "remove": "Delete the test workouts",
+    "working": "Working on it…",
+    "saved_one": "{{count, number}} test workout saved.",
+    "saved_other": "{{count, number}} test workouts saved.",
+    "removed": "The test workouts were deleted.",
+    "failed": "This did not work: {{reason}}"
+  }
 }
