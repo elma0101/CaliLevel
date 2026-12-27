@@ -46,7 +46,7 @@ test('the diagnostics page opens from Profile and goes back', async ({ page }) =
   await page.goto('/#/profile');
   await page.getByRole('button', { name: 'Open diagnostics' }).click();
   await expect(page.getByRole('heading', { name: 'Diagnostics' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/#\/profile$/);
   await expect(page.getByRole('heading', { name: 'Diagnostics' })).toHaveCount(0);
 });
@@ -54,9 +54,9 @@ test('the diagnostics page opens from Profile and goes back', async ({ page }) =
 test('a page takes the focus, and gives it back to the button that opened it', async ({ page }) => {
   await page.goto('/#/profile');
   const opener = page.getByRole('button', { name: 'Open diagnostics' });
-  for (const close of [() => page.getByRole('button', { name: 'Back' }).click(), () => page.goBack()]) {
+  for (const close of [() => page.getByRole('button', { name: 'Back', exact: true }).click(), () => page.goBack()]) {
     await opener.click();
-    await expect(page.getByRole('button', { name: 'Back' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeFocused();
     await close();
     await expect(opener).toBeFocused();
   }

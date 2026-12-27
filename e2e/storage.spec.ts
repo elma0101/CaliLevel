@@ -10,7 +10,7 @@ async function saveWorkouts(page: Page, button: 'Save a test workout' | 'Save 1,
 }
 
 async function closePage(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
 }
 
 test('a saved test workout is in History, also after a reload', async ({ page }) => {

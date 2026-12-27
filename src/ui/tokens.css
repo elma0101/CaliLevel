@@ -8,6 +8,8 @@
   --color-muted: #454d57;
   --color-accent: #0a4f9e;
   --color-on-accent: #ffffff;
+  --color-danger: #a81e1e;
+  --color-on-danger: #ffffff;
   --color-dim: #00000099;
 
   /* px, so that larger text makes the text grow and not the gaps. `p-4` is 16 px. */
@@ -51,6 +53,8 @@
     --color-muted: #b9c1ca;
     --color-accent: #8fc1ff;
     --color-on-accent: #0b1a2b;
+    --color-danger: #ffb0a8;
+    --color-on-danger: #3a0906;
     --color-dim: #000000b3;
   }
 }

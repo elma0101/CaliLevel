@@ -1,4 +1,50 @@
 {
   "title": "Profile",
-  "version": "Version {{version}}"
+  "version": "Version {{version}}",
+  "data": {
+    "title": "Your data",
+    "local": "Your workouts are only on this phone. Export a backup to keep a copy or to move to another phone.",
+    "lastBackup": "Last backup",
+    "never": "None yet",
+    "export": "Export a backup",
+    "import": "Import a backup",
+    "delete": "Delete all my data",
+    "cancel": "Cancel",
+    "working": "Working on it…"
+  },
+  "exported": {
+    "done": "The backup file was made.",
+    "missing_one": "{{count, number}} workout could not be read and is missing from the file.",
+    "missing_other": "{{count, number}} workouts could not be read and are missing from the file.",
+    "failed": "The backup could not be made. Try again."
+  },
+  "importing": {
+    "title": "Import this backup?",
+    "holds_one": "The file holds {{count, number}} workout.",
+    "holds_other": "The file holds {{count, number}} workouts.",
+    "first": "First workout",
+    "last": "Last workout",
+    "merge": "They are added to the ones on this phone. If a workout is in both, the newer version is kept. Nothing is deleted.",
+    "confirm": "Import",
+    "added_one": "{{count, number}} workout added.",
+    "added_other": "{{count, number}} workouts added.",
+    "updated_one": "{{count, number}} workout updated.",
+    "updated_other": "{{count, number}} workouts updated.",
+    "nothing": "Everything in this file is already on your phone.",
+    "failed": "The backup could not be imported. Nothing was changed."
+  },
+  "problems": {
+    "not_backup": "This is not a backup file of this app. Nothing was changed.",
+    "newer": "This file comes from a newer version of the app. Update the app, then import it again. Nothing was changed.",
+    "too_large": "This file is larger than 20 MB, so it cannot be imported. Nothing was changed.",
+    "invalid_session": "A workout in this file is damaged, so the file cannot be imported. Nothing was changed."
+  },
+  "deleting": {
+    "title": "Delete all your data?",
+    "body": "This deletes all your workouts and settings from this phone. It cannot be undone.",
+    "exportFirst": "Export a backup first",
+    "confirm": "Delete everything",
+    "done": "All your data was deleted.",
+    "failed": "Your data could not be deleted. Try again."
+  }
 }
