@@ -5,7 +5,11 @@ export function Row({ label, value, onClick }: { label: string; value?: string; 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(event) => {
+        // A tap does not focus a button on iOS. The page or sheet that opens gives the focus back here.
+        event.currentTarget.focus({ preventScroll: true });
+        onClick();
+      }}
       className="flex min-h-touch w-full items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-start"
     >
       <span className="flex min-w-0 grow flex-wrap justify-between gap-x-4">
