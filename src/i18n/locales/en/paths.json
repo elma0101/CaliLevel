@@ -1,0 +1,15 @@
+{
+  "title": "Paths",
+  "skills": {
+    "name": "Skills",
+    "line": "Muscle-up, handstand and front lever."
+  },
+  "endurance": {
+    "name": "Endurance",
+    "line": "Circuits that build staying power."
+  },
+  "weighted": {
+    "name": "Weighted",
+    "line": "Pull-up and dip strength with added weight."
+  }
+}

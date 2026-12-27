@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types, tests, build, browser
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: No diagnostics in the normal build
+        run: npm run check:diagnostics -- dist
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (on the test build)
+        run: npm run e2e
+      - name: The check above can find diagnostics
+        run: npm run check:diagnostics -- dist-test --present
+      - name: Keep the browser report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  android:
+    name: Android test APK
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci
+      - name: Test build and cap sync
+        run: npm run build:mobile:test
+      - name: Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: calisthenics-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      # Unsigned: it only proves that the minified build compiles.
+      - name: Normal build and cap sync
+        run: npm run build:mobile
+      - name: No diagnostics in the files of the release build
+        run: npm run check:diagnostics -- android/app/src/main/assets/public
+      - name: Release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+  ios:
+    name: iOS simulator build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Test build and cap sync
+        run: npm run build:mobile:test
+      - name: Unsigned simulator build
+        working-directory: ios/App
+        run: >
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO build
