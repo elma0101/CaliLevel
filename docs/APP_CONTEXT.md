@@ -1,0 +1,94 @@
+# App context
+
+The memory of the project, for the owner and the next developer or agent. **Update it in every pull request.**
+
+## 1. Product
+
+A calisthenics app with three paths: Skills, Endurance and Weighted. People use it in parks, with bright sun, chalky hands and bad signal. So it works fully offline, and **a logged set must never be lost**. There is no server, no account, no analytics and no ads.
+
+## 2. What exists (phase 0)
+
+- Four tabs: Today (empty), Paths (three descriptions), History (saved workouts), Profile.
+- Storage of workouts, settings, backup export and import, deletion of all data.
+- English texts, ready for other languages.
+- Diagnostics, in test builds only: test language, test workouts, facts about the storage.
+
+Nothing creates real workouts yet: exercises, roadmaps, circuits, programs, a session player, timers and reminders come in later phases.
+
+## 3. Structure
+
+React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, Capacitor 9, Node 24, npm.
+
+```
+src/app/         Start-up, routes, tabs, back button, error screens
+src/features/    today, paths, history, profile, diagnostics
+src/core/        Pure TypeScript: records and checks, store interfaces, backup, routes, dates
+src/platform/    Everything that touches Capacitor or browser storage
+src/ui/          Shared interface pieces, tokens.css (the look), styles.css
+src/i18n/        Set-up and locales/en/*.json
+tests/           Tests of the rules of the project, and test helpers
+e2e/             Browser tests (Playwright)
+scripts/         Check that normal builds have no diagnostics
+```
+
+Rules that tests enforce:
+- `core/` imports only `core/`. Only `platform/` imports Capacitor or `idb`. A feature never imports another feature.
+- Only logical classes (`ms-`, `text-start`), because of right-to-left languages.
+- Text contrast of at least 4.5:1 for the colours in `tokens.css`. In the browser tests: buttons of at least 48 px, nothing cut at 360 px wide or with text at 200 %.
+- The app's name is written only in `capacitor.config.ts` (`APP_NAME`) and the native files. It never appears in an id, a storage key or a file format.
+- `MemorySessionStore` is used only in tests.
+
+Keep files under about 300 lines.
+
+**Start-up** (`app/start.tsx`): texts, diagnostics (test builds), settings, then the store. `StoreGate` opens the store and shows the app, or an error screen with "Try again". Features receive the store and settings as props and never create them.
+
+**Back button:** close the sheet, close the page, go to Today, exit (`core/backNavigation.ts`).
+
+## 4. Storage of workouts
+
+- `core/session.ts`: the record `WorkoutSession` and `parseSession`, which checks every field. Weights are whole grams.
+- `core/sessionStore.ts`: the interface. Its three stores pass the same tests: `SqliteSessionStore` (app), `IndexedDbSessionStore` (web), `MemorySessionStore` (tests).
+- One row per session. `body` is the whole session as JSON, and it is the truth. The other columns are for searching.
+- A write resolves only when the data is written, and a failure reaches the user. No delayed save, no fallback to another storage. All calls go through one queue, in order.
+- A damaged record is skipped, counted and kept.
+- **Changing the schema:** add a step to `SCHEMA_STEPS` in `platform/storage/schema.ts` (and a block in the IndexedDB store). Never edit a step that has shipped. A database newer than the app is refused and left untouched.
+- **Changing the record:** raise `schemaVersion`, and make `parseSession` accept the old versions too.
+
+**The SQLite plugin** (`capacitorSqlDriver.ts`, read from the source of 9.0.0; read it again before an update):
+- Connection version 1 without upgrade statements, so `user_version` is ours.
+- `run`, `execute` and `executeSet` open their own transaction by default.
+- `executeSet` needs a flat list of `values` in every item, and never an empty set.
+- After a WebView reload, `checkConnectionsConsistency()` closes the old native connection.
+- Never have columns `last_modified` and `sql_deleted` together. Never write the word "returning" in a statement.
+- It contains the SQLCipher library even though encryption is off. Its two biometric permissions are removed in `AndroidManifest.xml`.
+
+**Phone backups:** the workouts stay on the phone. Android: `data_extraction_rules.xml` (12 and newer: no cloud, but direct transfer is allowed) and `backup_rules.xml` (older: nothing). iOS: `iosExcludeFromBackup`.
+
+## 5. Settings
+
+`language` and `lastBackupDate`, under the key `app_settings_v1`: Preferences in the app, `localStorage` on the web. Missing or wrong values become the defaults. The web version ignores write errors, so never use it for workouts.
+
+## 6. Backup file
+
+`{ app: 'calisthenics-app', format: 1, exportedAt, settings, sessions }`, named `training-backup-YYYY-MM-DD.json`. Rules in `core/backup.ts`:
+- The whole file is checked before anything is written. One invalid session refuses the file. The limit is 20 MB.
+- Import merges by `id`: the newer `updatedAt` wins, and the phone wins when they are equal. Nothing is deleted. One `putMany`.
+- The language is imported, the last backup date is not.
+- Closing the share sheet does not count as a backup.
+
+## 7. Languages
+
+- Every text is in `src/i18n/locales/en/`. A missing key fails the type check. Use plurals (`_one`, `_other`) and `{{count, number}}`; dates go through `formatDay`.
+- To add a language: its files, an entry in `i18n/`, and in the list of `ProfileScreen`. The language row appears when there are two.
+- The test language (`en-XB`) is made from English: right to left, longer, in `⟦ ⟧`. The browser tests use it to find texts written in the code.
+
+## 8. Builds
+
+`__DIAGNOSTICS__` is on in `npm run dev` and in test builds, off in normal builds. `scripts/check-diagnostics.ts` proves it in CI. The version is in `package.json`; Android reads it, and a test compares the iOS one.
+
+## 9. Known limits
+
+- The app icon and launch image are Capacitor's defaults until the design phase.
+- An exported file stays in the app's cache folder until the phone clears it.
+- Import reads the whole file into memory, hence the limit of 20 MB.
+- On Android 11 and older, a transfer to a new phone does not copy the workouts: the user needs a backup file.
