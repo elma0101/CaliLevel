@@ -18,6 +18,13 @@ const config: CapacitorConfig = {
       launchShowDuration: 0,
       showSpinner: false,
     },
+    CapacitorSQLite: {
+      // The workouts stay on the phone: not in the iCloud backup (Android: data_extraction_rules.xml).
+      iosDatabaseLocation: 'Library/CapacitorDatabase',
+      iosExcludeFromBackup: true,
+      iosIsEncryption: false,
+      androidIsEncryption: false,
+    },
     SystemBars: {
       // Sets --safe-area-inset-* on the page (used by --safe-top… in src/ui/tokens.css): env()
       // is wrong in Android WebViews before 140.
