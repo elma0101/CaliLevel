@@ -32,6 +32,15 @@ export function addTexts(code: string, dir: Language['dir'], texts: Record<strin
   for (const [namespace, tree] of Object.entries(texts)) i18next.addResourceBundle(code, namespace, tree, true, true);
 }
 
+/** The languages of this build. */
+export function knownLanguages(): string[] {
+  return [...directions.keys()];
+}
+
+export function onLanguageChange(callback: (code: string) => void): void {
+  i18next.on('languageChanged', callback);
+}
+
 export async function changeLanguage(code: string): Promise<void> {
   await i18next.changeLanguage(code);
 }
