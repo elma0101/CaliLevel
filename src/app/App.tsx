@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { resolveBackAction } from '../core/backNavigation';
 import { TABS, type PagesByTab, type Tab } from '../core/routes';
+import type { SessionStore } from '../core/sessionStore';
 import { HistoryScreen } from '../features/history/HistoryScreen';
 import { PathsScreen } from '../features/paths/PathsScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
@@ -14,7 +15,7 @@ import { closePage, openRoute, useRoute } from './useRoute';
 /** Test builds only (see start.tsx). */
 export type Diagnostics = typeof import('../features/diagnostics');
 
-export function App({ diagnostics }: { diagnostics: Diagnostics | null }) {
+export function App({ store, diagnostics }: { store: SessionStore; diagnostics: Diagnostics | null }) {
   const pages = useMemo<PagesByTab>(() => (diagnostics ? { profile: [diagnostics.page] } : {}), [diagnostics]);
   const route = useRoute(pages);
   const panels = useRef<Partial<Record<Tab, HTMLElement | null>>>({});
@@ -39,7 +40,7 @@ export function App({ diagnostics }: { diagnostics: Diagnostics | null }) {
   const screens: Record<Tab, ReactNode> = {
     today: <TodayScreen />,
     paths: <PathsScreen />,
-    history: <HistoryScreen />,
+    history: <HistoryScreen store={store} active={route.tab === 'history'} />,
     profile: (
       <ProfileScreen appName={__APP_NAME__} version={__APP_VERSION__}>
         {diagnostics && <diagnostics.Row onOpen={() => openRoute({ tab: 'profile', page: diagnostics.page })} />}
@@ -68,7 +69,7 @@ export function App({ diagnostics }: { diagnostics: Diagnostics | null }) {
         </main>
         <TabBar active={route.tab} onSelect={selectTab} />
       </div>
-      {diagnostics && route.page === diagnostics.page && <diagnostics.Page onBack={() => closePage(route)} />}
+      {diagnostics && route.page === diagnostics.page && <diagnostics.Page store={store} onBack={() => closePage(route)} />}
     </div>
   );
 }

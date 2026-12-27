@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { initI18n } from '../i18n';
+import { createSessionStore } from '../platform/storage/createSessionStore';
 import { ErrorScreen } from '../ui/ErrorScreen';
 import { App, type Diagnostics } from './App';
 import { ErrorBoundary } from './ErrorBoundary';
+import { StoreGate } from './StoreGate';
 
 export async function start(container: HTMLElement): Promise<void> {
   initI18n(__APP_NAME__);
@@ -15,10 +17,13 @@ export async function start(container: HTMLElement): Promise<void> {
       diagnostics = await import('../features/diagnostics');
       diagnostics.install();
     }
+    const store = await createSessionStore();
     root.render(
       <StrictMode>
         <ErrorBoundary>
-          <App diagnostics={diagnostics} />
+          <StoreGate store={store}>
+            <App store={store} diagnostics={diagnostics} />
+          </StoreGate>
         </ErrorBoundary>
       </StrictMode>,
     );
