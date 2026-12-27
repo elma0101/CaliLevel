@@ -51,6 +51,17 @@ test('the diagnostics page opens from Profile and goes back', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Diagnostics' })).toHaveCount(0);
 });
 
+test('a page takes the focus, and gives it back to the button that opened it', async ({ page }) => {
+  await page.goto('/#/profile');
+  const opener = page.getByRole('button', { name: 'Open diagnostics' });
+  for (const close of [() => page.getByRole('button', { name: 'Back' }).click(), () => page.goBack()]) {
+    await opener.click();
+    await expect(page.getByRole('button', { name: 'Back' })).toBeFocused();
+    await close();
+    await expect(opener).toBeFocused();
+  }
+});
+
 test('a sheet keeps focus inside, closes with Escape or a tap outside, and gives focus back', async ({ page }) => {
   await openDiagnostics(page);
   const row = page.getByRole('button', { name: 'Language' });

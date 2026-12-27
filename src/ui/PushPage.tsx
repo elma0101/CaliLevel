@@ -1,12 +1,22 @@
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** A page over the tabs, with a back button. The shell makes the tabs inert while it is open. */
+/**
+ * A page over the tabs, with a back button. The shell makes the tabs inert while it is open.
+ * Focus moves in, and returns to the button that opened the page.
+ */
 export function PushPage({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
   const { t } = useTranslation('common');
   const backRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => backRef.current?.focus({ preventScroll: true }), []);
+  // Read while drawing: once the page is there, the tabs are inert and have lost the focus.
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => {
+    backRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [opener]);
   return (
     <section aria-label={title} className="absolute inset-0 z-10 overflow-y-auto bg-page">
       <div className="mx-auto max-w-xl px-4 pt-[calc(var(--safe-top)+8px)] pb-[calc(var(--safe-bottom)+24px)]">

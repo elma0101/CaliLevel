@@ -44,14 +44,14 @@ export async function expectNoOverflow(page: Page): Promise<void> {
   expect(problems).toEqual([]);
 }
 
-/** Every visible text and accessibility label that does not come from the language files. */
+/** Every visible text and accessibility label that does not come from the language files. Dates (<time>) come from Intl, and names marked translate="no" stay as they are. */
 export async function textsWithoutMarks(page: Page): Promise<string[]> {
   const texts = await page.evaluate(() => {
     const found: string[] = [];
     const visible = (element: Element) => element.checkVisibility({ visibilityProperty: true });
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (node.parentElement && !node.parentElement.closest('script, style') && visible(node.parentElement)) found.push(node.textContent ?? '');
+      if (node.parentElement && !node.parentElement.closest('script, style, time, [translate="no"]') && visible(node.parentElement)) found.push(node.textContent ?? '');
     }
     for (const element of document.querySelectorAll('[aria-label], [title], [placeholder], [alt]')) {
       if (!visible(element)) continue;

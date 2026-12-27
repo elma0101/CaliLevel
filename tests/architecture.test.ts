@@ -46,6 +46,11 @@ test('src/ follows the import rules', () => {
   assert.deepEqual(problems(files), []);
 });
 
+test('the memory store is only for tests: workouts are never kept only in memory', () => {
+  const users = readFiles('src', /\.tsx?$/).filter(({ text }) => importsOf(text).some((name) => name.endsWith('/MemorySessionStore')));
+  assert.deepEqual(users.map(({ path: file }) => file), ['src/platform/storage/sessionStores.test.ts']);
+});
+
 test('the check finds each kind of forbidden import', () => {
   const bad: SourceFile[] = [
     { path: 'src/core/a.ts', text: "import { useState } from 'react';" },

@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import type { SessionStore } from '../../core/sessionStore';
 import { ENGLISH } from '../../i18n/languages';
 import { LanguageRow } from '../../ui/LanguageRow';
 import { PushPage } from '../../ui/PushPage';
+import { StoragePanel } from './StoragePanel';
 import { TEST_LANGUAGE } from './testLanguage';
 
-export function DiagnosticsPage({ onBack }: { onBack: () => void }) {
+export function DiagnosticsPage({ store, onBack }: { store: SessionStore; onBack: () => void }) {
   const { t } = useTranslation(['diagnostics', 'common']);
   return (
     <PushPage title={t('diagnostics:title')} onBack={onBack}>
@@ -15,6 +17,7 @@ export function DiagnosticsPage({ onBack }: { onBack: () => void }) {
           { ...TEST_LANGUAGE, name: t('diagnostics:testLanguage') },
         ]}
       />
+      <StoragePanel store={store} />
     </PushPage>
   );
 }
