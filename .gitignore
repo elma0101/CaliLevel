@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-test/
+coverage/
+test-results/
+playwright-report/
+.cache/
+*.log
+.DS_Store
+.env*
+
+# Signing keys never belong in the repo
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.mobileprovision
