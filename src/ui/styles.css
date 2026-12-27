@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    /* A long word breaks instead of making the page scroll sideways. */
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+  }
+
+  /* iOS: rem follows the text size chosen in the phone's settings. */
+  @supports (-webkit-touch-callout: none) {
+    html {
+      font: -apple-system-body;
+    }
+  }
+
+  button {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+}
+
+.sheet-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-dim);
+  opacity: 0;
+  transition: opacity var(--motion-sheet);
+}
+.sheet-dim[data-open='true'] {
+  opacity: 1;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 61;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  padding-bottom: calc(12px + var(--safe-bottom));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-surface);
+  transform: translateY(105%);
+  transition: transform var(--motion-sheet) ease-out;
+  touch-action: none;
+  outline: none;
+}
+.sheet[data-open='true'] {
+  transform: none;
+}
+.sheet[data-dragging='true'] {
+  transition: none;
+}
+.sheet-grip {
+  flex: none;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.sheet-grip::before {
+  content: '';
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px;
+  touch-action: pan-y;
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    inset: auto 0 24px 0;
+    margin-inline: auto;
+    width: min(480px, calc(100vw - 48px));
+    border-radius: var(--radius-sheet);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

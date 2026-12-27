@@ -1,0 +1,18 @@
+import { ChevronRight } from 'lucide-react';
+
+/** A full-width button of a list, with an optional current value. */
+export function Row({ label, value, onClick }: { label: string; value?: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-touch w-full items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-start"
+    >
+      <span className="flex min-w-0 grow flex-wrap justify-between gap-x-4">
+        <span className="font-semibold">{label}</span>
+        {value !== undefined && <span className="text-muted">{value}</span>}
+      </span>
+      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted rtl:-scale-x-100" />
+    </button>
+  );
+}
