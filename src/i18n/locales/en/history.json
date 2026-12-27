@@ -1,4 +1,12 @@
 {
   "title": "History",
-  "empty": "Your workouts will be listed here."
+  "empty": "Your workouts will be listed here.",
+  "sets_one": "{{count, number}} set",
+  "sets_other": "{{count, number}} sets",
+  "notFinished": "Not finished",
+  "showMore": "Show more",
+  "unreadable_one": "{{count, number}} workout could not be read. It was not deleted.",
+  "unreadable_other": "{{count, number}} workouts could not be read. They were not deleted.",
+  "failed": "Your workouts could not be loaded. Nothing was deleted.",
+  "retry": "Try again"
 }
