@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- The name of the test version on the phone. -->
+<resources>
+    <string name="app_name">CaliLevel Test</string>
+    <string name="title_activity_main">CaliLevel Test</string>
+</resources>
