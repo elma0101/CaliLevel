@@ -1,5 +1,6 @@
 import type { SessionStore } from '../../core/sessionStore';
 import { isNativeApp } from '../platform';
+import { sqliteConnections } from './sqliteConnections';
 
 const DATABASE = 'training';
 
@@ -9,10 +10,10 @@ export async function createSessionStore(): Promise<SessionStore> {
     const { IndexedDbSessionStore } = await import('./IndexedDbSessionStore');
     return new IndexedDbSessionStore(DATABASE);
   }
-  const [{ CapacitorSQLite, SQLiteConnection }, { CapacitorSqlDriver }, { SqliteSessionStore }] = await Promise.all([
-    import('@capacitor-community/sqlite'),
+  const [connections, { CapacitorSqlDriver }, { SqliteSessionStore }] = await Promise.all([
+    sqliteConnections(),
     import('./capacitorSqlDriver'),
     import('./SqliteSessionStore'),
   ]);
-  return new SqliteSessionStore(new CapacitorSqlDriver(new SQLiteConnection(CapacitorSQLite), DATABASE));
+  return new SqliteSessionStore(new CapacitorSqlDriver(connections, DATABASE));
 }

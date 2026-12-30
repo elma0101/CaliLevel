@@ -51,6 +51,11 @@ test('the memory store is only for tests: workouts are never kept only in memory
   assert.deepEqual(users.map(({ path: file }) => file), ['src/platform/storage/sessionStores.test.ts']);
 });
 
+test('the plugin has one SQLiteConnection: a second one would close the database of the workouts', () => {
+  const makers = readFiles('src', /\.tsx?$/).filter(({ text }) => /new SQLiteConnection\(/.test(text));
+  assert.deepEqual(makers.map(({ path: file }) => file), ['src/platform/storage/sqliteConnections.ts']);
+});
+
 test('the check finds each kind of forbidden import', () => {
   const bad: SourceFile[] = [
     { path: 'src/core/a.ts', text: "import { useState } from 'react';" },

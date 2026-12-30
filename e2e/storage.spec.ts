@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CHECKS } from '../src/features/diagnostics/checkStorage';
 import { expectNoOverflow, openDiagnostics, openTab, panel, textsWithoutMarks, useTestLanguage } from './helpers';
 
 const history = (page: Page) => panel(page, 'history').getByRole('listitem');
@@ -97,6 +98,63 @@ test('a workout that was not finished says so, on its own date', async ({ page }
   await expect(history(page)).toContainText('Sat, Jan 31, 2026');
 });
 
+test('Check storage passes on the real database of the browser, and leaves the workouts alone', async ({ page }) => {
+  await saveWorkouts(page, 'Save a test workout');
+  await page.getByRole('button', { name: 'Check storage' }).click();
+  await expect(page.getByText('All checks passed.')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-check]')).toHaveCount(CHECKS.length);
+  await expect(page.locator('[data-check][data-passed="true"]')).toHaveCount(CHECKS.length);
+  await expect(page.locator('[data-check="manySessions"]')).toContainText(/Passed in [\d,]+ ms/);
+  await expectNoOverflow(page);
+  await closePage(page);
+  await openTab(page, 'history');
+  await expect(history(page)).toHaveCount(1);
+});
+
+test('Check storage shows what failed, and why', async ({ page }) => {
+  await openDiagnostics(page);
+  await expect(page.locator('dl')).toBeVisible();
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new Error('disk full');
+    };
+  });
+  await page.getByRole('button', { name: 'Check storage' }).click();
+  await expect(page.getByText(/^\d checks failed\.$/)).toBeVisible();
+  await expect(page.locator('[data-check="fields"]')).toContainText('Failed: disk full');
+  await expect(page.locator('[data-check="cleanUp"]')).toContainText('Passed');
+});
+
+/** The database answers only when the test calls `window.release()`. */
+async function holdStorage(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const released = new Promise<void>((resolve) => {
+      (window as unknown as { release: () => void }).release = resolve;
+    });
+    const listen = IDBOpenDBRequest.prototype.addEventListener;
+    IDBOpenDBRequest.prototype.addEventListener = function (this: IDBOpenDBRequest, type: string, listener: EventListener, options?: AddEventListenerOptions) {
+      const held = type === 'success' ? (event: Event) => void released.then(() => listener.call(this, event)) : listener;
+      listen.call(this, type, held, options);
+    } as typeof listen;
+  });
+}
+
+test('a store that opens slowly: nothing at first, one line after 2 seconds, then the app', async ({ page }) => {
+  await holdStorage(page);
+  await page.goto('/#/history');
+  const line = page.getByText('Your workouts are being opened…');
+  await expect(page.locator('main p[role="status"]')).toBeAttached();
+  await page.waitForTimeout(1000);
+  await expect(line).toHaveCount(0);
+  await expect(line).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  await expectNoOverflow(page);
+  await page.evaluate(() => (window as unknown as { release: () => void }).release());
+  await expect(panel(page, 'history').getByText('Your workouts will be listed here.')).toBeVisible();
+  await expect(line).toHaveCount(0);
+});
+
 /** While `window.broken` is true, the browser refuses to open the database. */
 async function breakStorage(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -159,6 +217,8 @@ for (const large of [false, true]) {
   test(`test language${large ? ', text at 200 %' : ''}: a full History and Diagnostics are marked and not cut`, async ({ page }) => {
     await saveWorkouts(page, 'Save 1,000 test workouts');
     await useTestLanguage(page);
+    await page.locator('button', { hasText: 'Check storage' }).click();
+    await expect(page.locator('[data-check]')).toHaveCount(CHECKS.length, { timeout: 20_000 });
     if (large) await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
     await expectNoOverflow(page);
     expect(await textsWithoutMarks(page)).toEqual([]);

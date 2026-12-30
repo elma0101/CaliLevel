@@ -16,5 +16,26 @@
     "saved_other": "{{count, number}} test workouts saved.",
     "removed": "The test workouts were deleted.",
     "failed": "This did not work: {{reason}}"
+  },
+  "check": {
+    "title": "Check of the storage",
+    "intro": "Tests saving and reading on this phone, in a separate database. Your workouts are not touched.",
+    "run": "Check storage",
+    "allPassed": "All checks passed.",
+    "someFailed_one": "{{count, number}} check failed.",
+    "someFailed_other": "{{count, number}} checks failed.",
+    "passed": "Passed",
+    "passedIn": "Passed in {{ms, number}} ms",
+    "failed": "Failed: {{reason}}",
+    "names": {
+      "fields": "Save a workout and read back every field",
+      "replace": "Replace a workout",
+      "quickSaves": "Many quick saves end with the last one",
+      "pages": "Read a long list in pages",
+      "refusedWrite": "A write that fails changes nothing",
+      "manySessions": "Save {{count, number}} workouts at once",
+      "secondStore": "Close the database and find the data again",
+      "cleanUp": "Empty the separate database"
+    }
   }
 }
