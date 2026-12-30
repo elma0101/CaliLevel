@@ -2,10 +2,12 @@
 
 For the owner: Google Play internal testing and TestFlight. Nothing here is automatic. **Never commit a signing key, a keystore or a password.**
 
+The one exception is `android/app/test-only.keystore`. It signs the test APK, so that a new one installs over the one before. The repo is public, so **anyone can sign with this key: never use it for a release build**. `npm test` and CI check that the release build does not.
+
 ## 1. Before the first upload
 
 - [ ] **Confirm the final name and the app id.** The id `com.elma0101.calisthenics` can never change after the first upload.
-  - Name: `APP_NAME` in `capacitor.config.ts`, `app_name` and `title_activity_main` in `android/app/src/main/res/values/strings.xml`, `CFBundleDisplayName` in `ios/App/App/Info.plist`. `npm test` compares them.
+  - Name: `APP_NAME` in `capacitor.config.ts`, `app_name` and `title_activity_main` in `android/app/src/main/res/values/strings.xml` and, with "Test" after it, in `android/app/src/debug/res/values/strings.xml`, `CFBundleDisplayName` in `ios/App/App/Info.plist`. `npm test` compares them.
 - [ ] Final icon and launch image, in place of Capacitor's defaults.
 - [ ] Google Play Console account (one-time fee) and Apple Developer Program (yearly fee). Create the app in both, with the id above.
 - [ ] A privacy policy at a public address. Both stores ask for it, also when nothing is collected.
