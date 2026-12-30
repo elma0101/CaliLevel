@@ -69,6 +69,11 @@ export interface Roadmap {
 
 export interface ExerciseTexts {
   name: string;
+  /**
+   * The name after a number, for each plural form of the language: "1 strict pull-up", "8 strict
+   * pull-ups". An exercise needs it when a standard counts its reps.
+   */
+  counted?: Partial<Record<Intl.LDMLPluralRule, string>>;
   how: string;
   cues: string[];
   mistakes: string[];

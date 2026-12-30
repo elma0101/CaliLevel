@@ -11,7 +11,7 @@ const exercise = (id: string, changes: Partial<Exercise> = {}): Exercise => ({
 });
 
 const exerciseTexts = (name: string): ExerciseTexts => ({
-  name: `${name} of the made-up kind`, how: `How to do the ${name}, in "quotes" and with an é.`, cues: [`Cue of the ${name}.`], mistakes: [`Mistake of the ${name}.`],
+  name: `${name} of the made-up kind`, counted: { one: `counted ${name}`, other: `counted ${name}s` }, how: `How to do the ${name}, in "quotes" and with an é.`, cues: [`Cue of the ${name}.`], mistakes: [`Mistake of the ${name}.`],
   easier: `Easier than the ${name}.`, harder: `Harder than the ${name}.`, safety: [],
 });
 

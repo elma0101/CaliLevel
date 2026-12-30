@@ -18,13 +18,13 @@ export function RoadmapContent({ content, roadmap, onOpenExercise }: RoadmapCont
     t,
     language: i18n.language,
     exercise: (id) => content.exercises.find((exercise) => exercise.id === id)!,
-    name: (id) => textsIn(content, i18n.language, (all) => all.exercises[id]).name,
+    texts: (id) => textsIn(content, i18n.language, (all) => all.exercises[id]),
   };
   const exercises = (items: Prescription[]) => (
     <ul className="flex flex-col gap-2">
       {items.map((item) => (
         <li key={item.exerciseId}>
-          <Row label={wording.name(item.exerciseId)} value={prescriptionText(item, wording)} onClick={() => onOpenExercise(item.exerciseId)} />
+          <Row label={wording.texts(item.exerciseId).name} value={prescriptionText(item, wording)} onClick={() => onOpenExercise(item.exerciseId)} />
         </li>
       ))}
     </ul>

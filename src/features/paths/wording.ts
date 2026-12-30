@@ -1,13 +1,13 @@
 /** Sets and standards in words, built from the numbers of the roadmap. */
 import type { TFunction } from 'i18next';
-import type { Exercise, Prescription, Standard } from '../../core/content/types';
+import type { Exercise, ExerciseTexts, Prescription, Standard } from '../../core/content/types';
 import { formatList, formatRange, formatSeconds } from '../../i18n/format';
 
 export interface Wording {
   t: TFunction<'paths'>;
   language: string;
   exercise: (id: string) => Pick<Exercise, 'perSide'>;
-  name: (id: string) => string;
+  texts: (id: string) => Pick<ExerciseTexts, 'name' | 'counted'>;
 }
 
 function withDetails(what: string, { exerciseId, loweringSeconds }: Prescription | Standard, { t, language, exercise }: Wording): string {
@@ -25,15 +25,16 @@ export function prescriptionText(item: Prescription, wording: Wording): string {
   return withDetails(t('amount.sets', { count: item.sets, amount }), item, wording);
 }
 
-/** "8 reps of strict pull-up and 10 reps of parallel-bar dip" */
+/** "8 strict pull-ups and 10 parallel-bar dips" */
 export function standardText(standard: readonly Standard[], wording: Wording): string {
-  const { t, language, name } = wording;
+  const { t, language } = wording;
+  const plural = new Intl.PluralRules(language);
   const parts = standard.map((item) => {
-    const exercise = name(item.exerciseId);
+    const { name, counted } = wording.texts(item.exerciseId);
     const what =
       item.holdSeconds !== null
-        ? t('amount.holdOf', { exercise, time: formatSeconds([item.holdSeconds, item.holdSeconds], language) })
-        : t('amount.repsOf', { exercise, count: item.reps! });
+        ? t('amount.holdOf', { exercise: name, time: formatSeconds([item.holdSeconds, item.holdSeconds], language) })
+        : t('amount.repsOf', { number: item.reps!, exercise: counted![plural.select(item.reps!)] });
     return withDetails(what, item, wording);
   });
   return formatList(parts, language);

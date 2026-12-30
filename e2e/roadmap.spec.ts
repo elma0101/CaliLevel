@@ -28,10 +28,10 @@ test('the roadmap: rules, six steps in order with their standard and exercises, 
     '1. Base', '2. Build', '3. Control', '4. Assist', '5. Unlock', '6. Own it', 'Warm-up', 'Joint work', 'Rest', 'Pain',
   ]);
   const step = (id: string) => top(page).locator(`[data-step="${id}"]`);
-  await expect(step('base')).toContainText('To complete it: 8 reps of strict pull-up and 10 reps of parallel-bar dip');
+  await expect(step('base')).toContainText('To complete it: 8 strict pull-ups and 10 parallel-bar dips');
   await expect(step('base').getByRole('button')).toHaveText(['Strict pull-up4 sets of 5–8 reps', 'Parallel-bar dip4 sets of 6–10 reps', 'Hollow body hold3 sets of 20–30 seconds']);
-  await expect(step('control')).toContainText('To complete it: 3 reps of negative muscle-up, each lowered for 5 seconds');
-  await expect(step('unlock')).toContainText('To complete it: 1 rep of strict muscle-up');
+  await expect(step('control')).toContainText('To complete it: 3 negative muscle-ups, each lowered for 5 seconds');
+  await expect(step('unlock')).toContainText('To complete it: 1 strict muscle-up');
   await expect(step('unlock')).toContainText(texts.roadmaps['muscle-up']!.steps.unlock!.note!);
   await expect(top(page).getByRole('button', { name: 'Band external rotation' })).toContainText('2 sets of 12–15 reps, each arm');
 });

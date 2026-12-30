@@ -61,6 +61,10 @@ const CASES: Record<string, [(files: any) => void, string[]]> = {
   'a missing step text': [(f) => (f.texts.en.roadmaps.one.steps = {}), [`${TR} | steps.only-step | is missing`]],
   'an extra step text': [(f) => (f.texts.en.roadmaps.one.steps.more = { name: 'More', note: null }), [`${TR} | steps.more | is unknown`]],
   'a cue of 7 words': [(f) => (jump(f).cues = ['One two three four five six.', 'One two three four five six seven.']), [`${TX} | cues[1] | has 7 words, and at most 6 can be read during a set`]],
+  'no name to count with, for an exercise in a standard': [(f) => delete jump(f).counted, [`${TX} | counted | is missing: a standard counts its reps`]],
+  'a missing plural form': [(f) => (jump(f).counted = { one: 'jump' }), [`${TX} | counted.other | is missing`]],
+  'a plural form that the language does not have': [(f) => (jump(f).counted.few = 'jumps'), [`${TX} | counted.few | is unknown`]],
+  'an empty plural form': [(f) => (jump(f).counted.other = ''), [`${TX} | counted.other | is empty`]],
   'a roadmap whose file has another name': [(f) => (f.roadmaps.one.id = 'uno'), [`${ONE} | id | must be the name of the file`]],
   'an approval of nothing': [(f) => (f.approvals['exercise/fly/en'] = { fingerprint: 'a'.repeat(64), on: '2026-12-30' }), ['approvals.json | exercise/fly/en |  | is an approval of something that does not exist']],
   'a broken approval': [(f) => (f.approvals['exercise/jump/en'] = { fingerprint: 'abc', on: '2026-02-30' }), ['approvals.json | exercise/jump/en | fingerprint | must be a SHA-256', 'approvals.json | exercise/jump/en | on | must be a date, YYYY-MM-DD']],
@@ -103,13 +107,25 @@ test('a renamed id is found: people have it in their history', () => {
 
 test('each language is checked, and all problems come at once', () => {
   const problems = after((files) => {
-    (files.texts as RawContent['texts']).fr = { exercises: { ...files.texts.en.exercises, jump: { ...files.texts.en.exercises.jump, name: '' } }, roadmaps: {} };
+    (files.texts as RawContent['texts']).de = { exercises: { ...files.texts.en.exercises, jump: { ...files.texts.en.exercises.jump, name: '' } }, roadmaps: {} };
     files.exercises[0]!.easierId = 'nothing';
   });
   assert.deepEqual(problems, [
     `${EX} | easierId | no exercise "nothing"`,
-    'texts/fr/exercises.json | jump | name | is empty',
-    'texts/fr/roadmaps.json | one |  | has no text',
-    'texts/fr/roadmaps.json | two |  | has no text',
+    'texts/de/exercises.json | jump | name | is empty',
+    'texts/de/roadmaps.json | one |  | has no text',
+    'texts/de/roadmaps.json | two |  | has no text',
   ]);
+});
+
+test('an exercise that no standard counts needs no name to count with', () => {
+  assert.deepEqual(after((files) => delete files.texts.en.exercises['shared-warm-up']!.counted), []);
+});
+
+test('each language has its own plural forms', () => {
+  const problems = after((files) => {
+    (files.texts as RawContent['texts']).fr = structuredClone(files.texts.en);
+    for (const texts of Object.values(files.texts.en.exercises)) if (texts.name.startsWith('jump-hold')) delete texts.counted;
+  });
+  assert.ok(problems.length > 0 && problems.every((line) => /^texts\/fr\/exercises\.json \| .+ \| counted\.many \| is missing$/.test(line)), problems.join('\n'));
 });

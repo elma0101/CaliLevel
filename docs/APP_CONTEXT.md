@@ -91,7 +91,7 @@ src/content/
 - **Approval:** an item is an exercise or a roadmap in one language, such as `exercise/strict-pull-up/en`. Its fingerprint is the SHA-256 of `{facts, texts}` as JSON with sorted keys. It is approved while `approvals.json` has that same fingerprint: any change to a text or a number makes it a draft again. A new field in a file changes its fingerprint too. `npm run content:status` shows the state.
 - **Normal builds** have a roadmap only if it and all of its exercises are approved in that language. The Vite plugin (`scripts/content/plugin.ts`) replaces each file by its approved part. **Test builds** have everything, and `virtual:content-review` gives the state of each item. `npm run check:content` proves both in CI.
 - App code imports `src/content/index.ts` only, never the JSON files. `textsIn` finds the texts of an item in the language of the user.
-- **Sets and standards in words** come from the numbers (`features/paths/wording.ts`) and `paths.json`. The content has no plural names, so it is "8 reps of strict pull-up". `{{exercise, lowerFirst}}` is a choice of each language file.
+- **Sets and standards in words** come from the numbers (`features/paths/wording.ts`) and `paths.json`. `counted` in the texts of an exercise is its name after a number, for each plural form of the language: "8 strict pull-ups". The checks ask for it when a standard counts the reps. It is shown on the roadmap, but approved with the exercise.
 - **Review** (test builds): the page of a draft has a bar with Approve and Needs a change. The answers are under the key `content_review_v1`, apart from the settings and the workouts. An answer has the fingerprint of what the owner saw, so it does not count for a later text. The rules are in `core/content/review.ts`; `npm run content:apply-review` writes the approvals.
 
 **To add an exercise:**
@@ -101,8 +101,6 @@ src/content/
 4. Run `npm test`.
 
 A new roadmap or language also needs its import in `index.ts`; a test finds it when it is missing.
-
-`tests/content/muscle-up-content.json` is the owner's original file. A test proves that `scripts/split-content.ts` changed nothing when it made the files above.
 
 ## 6. Settings
 

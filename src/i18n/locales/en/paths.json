@@ -26,8 +26,7 @@
     "sets_other": "{{count, number}} sets of {{amount}}",
     "reps_one": "{{range}} rep",
     "reps_other": "{{range}} reps",
-    "repsOf_one": "{{count, number}} rep of {{exercise, lowerFirst}}",
-    "repsOf_other": "{{count, number}} reps of {{exercise, lowerFirst}}",
+    "repsOf": "{{number, number}} {{exercise}}",
     "holdOf": "{{exercise, lowerFirst}} for {{time}}",
     "lowered": "{{what}}, each lowered for {{time}}",
     "eachArm": "{{what}}, each arm"

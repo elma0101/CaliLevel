@@ -1,6 +1,10 @@
 {
   "strict-pull-up": {
     "name": "Strict pull-up",
+    "counted": {
+      "one": "strict pull-up",
+      "other": "strict pull-ups"
+    },
     "how": "Hang with straight arms. Pull until your chin is over the bar, then lower to a full hang.",
     "cues": [
       "Shoulders down first.",
@@ -17,6 +21,10 @@
   },
   "parallel-bar-dip": {
     "name": "Parallel-bar dip",
+    "counted": {
+      "one": "parallel-bar dip",
+      "other": "parallel-bar dips"
+    },
     "how": "Start on straight arms. Lower until your upper arms are level with the floor, then press back up.",
     "cues": [
       "Shoulders away from ears.",
@@ -65,6 +73,10 @@
   },
   "chest-to-bar-pull-up": {
     "name": "Chest-to-bar pull-up",
+    "counted": {
+      "one": "chest-to-bar pull-up",
+      "other": "chest-to-bar pull-ups"
+    },
     "how": "Pull until your chest touches the bar, just below the collarbones or lower. Lower to a full hang.",
     "cues": [
       "Chest to the bar.",
@@ -81,6 +93,10 @@
   },
   "straight-bar-dip": {
     "name": "Straight-bar dip",
+    "counted": {
+      "one": "straight-bar dip",
+      "other": "straight-bar dips"
+    },
     "how": "Hold yourself on top of the bar with straight arms. Lower until your chest is near the bar, then press up.",
     "cues": [
       "Lean forward.",
@@ -129,6 +145,10 @@
   },
   "negative-muscle-up": {
     "name": "Negative muscle-up",
+    "counted": {
+      "one": "negative muscle-up",
+      "other": "negative muscle-ups"
+    },
     "how": "Start on top of the bar. Lower your chest to the bar, roll back under it slowly, then lower to a full hang. Take 5 seconds, and use a box to get back up.",
     "cues": [
       "Slowest at the bar.",
@@ -163,6 +183,10 @@
   },
   "band-assisted-muscle-up": {
     "name": "Band-assisted muscle-up",
+    "counted": {
+      "one": "band-assisted muscle-up",
+      "other": "band-assisted muscle-ups"
+    },
     "how": "Loop a band on the bar and put one foot in it. Pull fast from a straight-arm hang, turn over the bar and press up. Lower with control.",
     "cues": [
       "Pull around the bar.",
@@ -181,6 +205,10 @@
   },
   "strict-muscle-up": {
     "name": "Strict muscle-up",
+    "counted": {
+      "one": "strict muscle-up",
+      "other": "strict muscle-ups"
+    },
     "how": "Hang with straight arms and your hands high on the bar. Pull fast towards your hips, bring your chest over, then press until your arms are straight.",
     "cues": [
       "Pull to your hips.",
