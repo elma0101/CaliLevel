@@ -11,5 +11,54 @@
   "weighted": {
     "name": "Weighted",
     "line": "Pull-up and dip strength with added weight."
+  },
+  "roadmap": {
+    "step": "{{number, number}}. {{name}}",
+    "standard": "To complete it: {{standard}}",
+    "warmUp": "Warm-up",
+    "jointWork": "Joint work",
+    "everySession": "In every session.",
+    "rest": "Rest",
+    "pain": "Pain"
+  },
+  "amount": {
+    "sets_one": "{{count, number}} set of {{amount}}",
+    "sets_other": "{{count, number}} sets of {{amount}}",
+    "reps_one": "{{range}} rep",
+    "reps_other": "{{range}} reps",
+    "repsOf_one": "{{count, number}} rep of {{exercise, lowerFirst}}",
+    "repsOf_other": "{{count, number}} reps of {{exercise, lowerFirst}}",
+    "holdOf": "{{exercise, lowerFirst}} for {{time}}",
+    "lowered": "{{what}}, each lowered for {{time}}",
+    "eachArm": "{{what}}, each arm"
+  },
+  "exercise": {
+    "eachArm": "Each arm",
+    "safety": "Safety",
+    "how": "How to do it",
+    "cues": "Cues",
+    "mistakes": "Common mistakes",
+    "versions": "Easier and harder",
+    "easier": "Easier",
+    "harder": "Harder",
+    "equipment": "Equipment",
+    "joints": "Joints it loads"
+  },
+  "equipment": {
+    "high-bar": "High bar",
+    "low-bar": "Low bar",
+    "parallel-bars": "Parallel bars",
+    "box": "Box",
+    "band": "Band",
+    "floor": "Floor"
+  },
+  "joints": {
+    "elbow": "Elbow",
+    "shoulder": "Shoulder",
+    "wrist": "Wrist"
+  },
+  "loads": {
+    "high": "High load",
+    "light": "Light load"
   }
 }
