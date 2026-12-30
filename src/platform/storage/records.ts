@@ -1,6 +1,6 @@
 /** A session as one row: `body` is the truth, the other fields are for searching. */
 import { parseSession, type WorkoutSession } from '../../core/session';
-import type { Cursor, SessionPage } from '../../core/sessionStore';
+import type { Cursor, MergeResult, SessionPage } from '../../core/sessionStore';
 
 export interface SessionRecord {
   id: string;
@@ -39,6 +39,18 @@ export function fromRow(row: StoredRow): WorkoutSession | null {
 export function readRows(rows: StoredRow[]): { sessions: WorkoutSession[]; unreadable: number } {
   const sessions = rows.map(fromRow).filter((session) => session !== null);
   return { sessions, unreadable: rows.length - sessions.length };
+}
+
+/** The rules of `SessionStore.merge`. A damaged record counts as missing: a good copy replaces it. */
+export function mergeRecords(stored: StoredRow[], incoming: SessionRecord[]): { toWrite: SessionRecord[]; result: MergeResult } {
+  const known = new Map(readRows(stored).sessions.map((session) => [session.id, session.updatedAt]));
+  const toWrite = new Map<string, SessionRecord>();
+  for (const record of incoming) {
+    const updatedAt = toWrite.get(record.id)?.updatedAt ?? known.get(record.id);
+    if (updatedAt === undefined || record.updatedAt > updatedAt) toWrite.set(record.id, record);
+  }
+  const updated = [...toWrite.keys()].filter((id) => known.has(id)).length;
+  return { toWrite: [...toWrite.values()], result: { added: toWrite.size - updated, updated } };
 }
 
 /**

@@ -12,6 +12,8 @@ playwright-report/
 # Signing keys never belong in the repo
 *.jks
 *.keystore
+# The one exception: a public key, only for the test APK (android/app/build.gradle)
+!android/app/test-only.keystore
 keystore.properties
 *.p12
 *.mobileprovision

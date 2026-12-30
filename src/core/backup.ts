@@ -1,4 +1,4 @@
-/** The backup file: what is in it, how it is checked, and how it is merged into the store. */
+/** The backup file: what is in it, and how it is checked. `SessionStore.merge` puts it into the store. */
 import { getLocalDateIso } from './dates';
 import { parseSession, type WorkoutSession } from './session';
 import type { SessionStore } from './sessionStore';
@@ -69,20 +69,4 @@ export interface BackupSummary {
 export function summarise({ sessions }: Backup): BackupSummary {
   const dates = sessions.map((session) => session.localDate).sort();
   return { count: sessions.length, first: dates[0] ?? null, last: dates.at(-1) ?? null };
-}
-
-/**
- * Merges the workouts into the store. The same id: the newer `updatedAt` wins, and the one on
- * the phone when they are equal. Nothing is deleted, and all is written at once or not at all.
- */
-export async function importSessions(store: SessionStore, { sessions }: Backup): Promise<{ added: number; updated: number }> {
-  const onPhone = new Map((await store.exportAll()).sessions.map((session) => [session.id, session]));
-  const toWrite = new Map<string, WorkoutSession>();
-  for (const session of sessions) {
-    const known = toWrite.get(session.id) ?? onPhone.get(session.id);
-    if (!known || session.updatedAt > known.updatedAt) toWrite.set(session.id, session);
-  }
-  await store.putMany([...toWrite.values()]);
-  const updated = [...toWrite.keys()].filter((id) => onPhone.has(id)).length;
-  return { added: toWrite.size - updated, updated };
 }

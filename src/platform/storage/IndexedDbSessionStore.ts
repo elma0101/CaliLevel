@@ -1,7 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb';
 import type { WorkoutSession } from '../../core/session';
-import { NewerDatabaseError, type Cursor, type SessionPage, type SessionStore, type StoreInfo } from '../../core/sessionStore';
-import { readOne, readRows, toPage, toRecord, type SessionRecord, type StoredRow } from './records';
+import { NewerDatabaseError, type Cursor, type MergeResult, type SessionPage, type SessionStore, type StoreInfo } from '../../core/sessionStore';
+import { mergeRecords, readOne, readRows, toPage, toRecord, type SessionRecord, type StoredRow } from './records';
 import { SerialQueue } from './serialQueue';
 
 interface TrainingDb extends DBSchema {
@@ -34,9 +34,20 @@ export class IndexedDbSessionStore implements SessionStore {
 
   async putMany(sessions: WorkoutSession[]): Promise<void> {
     // Read now: a change to the objects while they wait in the queue has no effect.
+    await this.putRecords(sessions.map(toRecord));
+  }
+
+  /** Below the checks of `putMany`. Only for it and for "Check storage" in Diagnostics. */
+  putRecords(records: SessionRecord[]): Promise<void> {
+    return this.write((transaction) => putAll(transaction, records));
+  }
+
+  async merge(sessions: WorkoutSession[]): Promise<MergeResult> {
     const records = sessions.map(toRecord);
-    await this.write(async (transaction) => {
-      for (const record of records) await transaction.store.put(record);
+    return this.write(async (transaction) => {
+      const { toWrite, result } = mergeRecords(await transaction.store.getAll(), records);
+      await putAll(transaction, toWrite);
+      return result;
     });
   }
 
@@ -122,15 +133,16 @@ export class IndexedDbSessionStore implements SessionStore {
   }
 
   /** One transaction: resolves when it is on the disk; any failure undoes all of it. */
-  private write(work: (transaction: WriteTransaction) => Promise<void>): Promise<void> {
+  private write<T>(work: (transaction: WriteTransaction) => Promise<T>): Promise<T> {
     return this.run(async (db) => {
       const transaction = db.transaction('sessions', 'readwrite', { durability: 'strict' });
       const finished = transaction.done.then(
         () => null,
         (error: unknown) => ({ error }),
       );
+      let result: T;
       try {
-        await work(transaction);
+        result = await work(transaction);
       } catch (error) {
         try {
           transaction.abort();
@@ -142,6 +154,11 @@ export class IndexedDbSessionStore implements SessionStore {
       }
       const failure = await finished;
       if (failure) throw failure.error;
+      return result;
     });
   }
+}
+
+async function putAll(transaction: WriteTransaction, records: SessionRecord[]): Promise<void> {
+  for (const record of records) await transaction.store.put(record);
 }

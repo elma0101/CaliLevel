@@ -41,6 +41,8 @@ cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.
 2. Under **Artifacts**, download `calisthenics-test-apk` and unzip it.
 3. Install `app-debug.apk` on the phone.
 
-Each run signs with a different test key. If Android refuses to install it over an older one, export a backup, uninstall the old app, then install and import.
+It is the app "CaliLevel Test" (`com.elma0101.calisthenics.test`), next to the store version and with its own data. Every run signs with the same key, so a new test APK installs over the one before and keeps its workouts. The run's summary shows the fingerprint of the certificate.
+
+The key is `android/app/test-only.keystore`. It is public, so it only ever signs test builds.
 
 The iOS simulator build is started by hand: **Actions › CI › Run workflow**.

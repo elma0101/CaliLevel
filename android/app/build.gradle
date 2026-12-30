@@ -25,7 +25,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // For the debug build only, so that a new test APK installs over the one before.
+        // This key and its password are public, in a public repo: anyone can sign with it.
+        // NEVER use it for a release build. tests/signing.test.ts checks that.
+        testOnly {
+            storeFile file('test-only.keystore')
+            storePassword 'test-only'
+            keyAlias 'test-only'
+            keyPassword 'test-only'
+        }
+    }
     buildTypes {
+        // The test version: its own app on the phone, with its own data, next to the store version.
+        // Its name is in src/debug/res/values/strings.xml.
+        debug {
+            applicationIdSuffix ".test"
+            signingConfig signingConfigs.testOnly
+        }
+        // Not signed here: see docs/RELEASE.md.
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

@@ -11,7 +11,7 @@ A calisthenics app with three paths: Skills, Endurance and Weighted. People use 
 - Four tabs: Today (empty), Paths (three descriptions), History (saved workouts), Profile.
 - Storage of workouts, settings, backup export and import, deletion of all data.
 - English texts, ready for other languages.
-- Diagnostics, in test builds only: test language, test workouts, facts about the storage.
+- Diagnostics, in test builds only: test language, test workouts, facts about the storage, a check of the storage.
 
 Nothing creates real workouts yet: exercises, roadmaps, circuits, programs, a session player, timers and reminders come in later phases.
 
@@ -40,7 +40,7 @@ Rules that tests enforce:
 
 Keep files under about 300 lines.
 
-**Start-up** (`app/start.tsx`): texts, diagnostics (test builds), settings, then the store. `StoreGate` opens the store and shows the app, or an error screen with "Try again". Features receive the store and settings as props and never create them.
+**Start-up** (`app/start.tsx`): texts, diagnostics (test builds), settings, then the store. `StoreGate` opens the store (after 2 seconds it says so in one line) and shows the app, or an error screen with "Try again". Features receive the store and settings as props and never create them.
 
 **Back button:** close the sheet, close the page, go to Today, exit (`core/backNavigation.ts`).
 
@@ -51,16 +51,20 @@ Keep files under about 300 lines.
 - One row per session. `body` is the whole session as JSON, and it is the truth. The other columns are for searching.
 - A write resolves only when the data is written, and a failure reaches the user. No delayed save, no fallback to another storage. All calls go through one queue, in order.
 - A damaged record is skipped, counted and kept.
+- `merge(sessions)` is the import of a backup. It reads and writes in one task of the queue, so no set can be saved in between and then be overwritten.
 - **Changing the schema:** add a step to `SCHEMA_STEPS` in `platform/storage/schema.ts` (and a block in the IndexedDB store). Never edit a step that has shipped. A database newer than the app is refused and left untouched.
 - **Changing the record:** raise `schemaVersion`, and make `parseSession` accept the old versions too.
 
 **The SQLite plugin** (`capacitorSqlDriver.ts`, read from the source of 9.0.0; read it again before an update):
+- **Only one `SQLiteConnection` in the whole app** (`sqliteConnections.ts`). `checkConnectionsConsistency()` closes every native connection that its own instance does not know, so a second instance would close the open workouts.
 - Connection version 1 without upgrade statements, so `user_version` is ours.
 - `run`, `execute` and `executeSet` open their own transaction by default.
 - `executeSet` needs a flat list of `values` in every item, and never an empty set.
 - After a WebView reload, `checkConnectionsConsistency()` closes the old native connection.
 - Never have columns `last_modified` and `sql_deleted` together. Never write the word "returning" in a statement.
 - It contains the SQLCipher library even though encryption is off. Its two biometric permissions are removed in `AndroidManifest.xml`.
+
+**Check storage** (Diagnostics; `features/diagnostics/checkStorage.ts` and `platform/storage/checkTarget.ts`) runs the store on the device's real database: the unit tests use Node's SQLite, not the plugin. It works in its own database, `training_check`, empties it at the end, and never opens `training`. Add a check there when the store gets a new ability.
 
 **Phone backups:** the workouts stay on the phone. Android: `data_extraction_rules.xml` (12 and newer: no cloud, but direct transfer is allowed) and `backup_rules.xml` (older: nothing). iOS: `iosExcludeFromBackup`.
 
@@ -72,7 +76,7 @@ Keep files under about 300 lines.
 
 `{ app: 'calisthenics-app', format: 1, exportedAt, settings, sessions }`, named `training-backup-YYYY-MM-DD.json`. Rules in `core/backup.ts`:
 - The whole file is checked before anything is written. One invalid session refuses the file. The limit is 20 MB.
-- Import merges by `id`: the newer `updatedAt` wins, and the phone wins when they are equal. Nothing is deleted. One `putMany`.
+- Import merges by `id`: the newer `updatedAt` wins, and the phone wins when they are equal. Nothing is deleted. The rules are in `mergeRecords` (`platform/storage/records.ts`), for all three stores.
 - The language is imported, the last backup date is not.
 - Closing the share sheet does not count as a backup.
 
@@ -84,7 +88,11 @@ Keep files under about 300 lines.
 
 ## 8. Builds
 
-`__DIAGNOSTICS__` is on in `npm run dev` and in test builds, off in normal builds. `scripts/check-diagnostics.ts` proves it in CI. The version is in `package.json`; Android reads it, and a test compares the iOS one.
+`__DIAGNOSTICS__` is on in `npm run dev` and in test builds, off in normal builds. `scripts/check-diagnostics.ts` proves it in CI.
+
+The Android debug build is a separate app: id with `.test`, "Test" in its name, its own data. It is signed with `android/app/test-only.keystore`, which is public and **must never sign a release build** (`tests/signing.test.ts` and CI check it).
+
+The version is in `package.json`; Android reads it, and a test compares the iOS one.
 
 ## 9. Known limits
 

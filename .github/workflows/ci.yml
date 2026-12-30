@@ -68,6 +68,15 @@ jobs:
       - name: Debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
+      # The same in every run: a new test APK installs over the one before, and keeps its workouts.
+      - name: Certificate fingerprint of the test APK
+        working-directory: android/app/build/outputs/apk/debug
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs app-debug.apk | tee certificate.txt
+          fingerprint=$(sed -n 's/^.*certificate SHA-256 digest: //p' certificate.txt)
+          test -n "$fingerprint"
+          echo "Test APK certificate, SHA-256: \`$fingerprint\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the APK
         uses: actions/upload-artifact@v7
         with:
@@ -83,6 +92,13 @@ jobs:
       - name: Release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
+      - name: The release APK is not signed with the test key
+        working-directory: android/app/build/outputs/apk
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          fingerprint=$(sed -n 's/^.*certificate SHA-256 digest: //p' debug/certificate.txt)
+          test -n "$fingerprint" && ls release/*.apk
+          if "$apksigner" verify --print-certs release/*.apk 2>&1 | grep -q "$fingerprint"; then exit 1; fi
 
   ios:
     name: iOS simulator build

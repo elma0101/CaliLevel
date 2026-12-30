@@ -1,6 +1,6 @@
 import type { WorkoutSession } from '../../core/session';
-import type { Cursor, SessionPage, SessionStore, StoreInfo } from '../../core/sessionStore';
-import { readOne, readRows, toPage, toRecord, type SessionRecord, type StoredRow } from './records';
+import type { Cursor, MergeResult, SessionPage, SessionStore, StoreInfo } from '../../core/sessionStore';
+import { mergeRecords, readOne, readRows, toPage, toRecord, type SessionRecord, type StoredRow } from './records';
 import { readSchemaVersion, updateSchema } from './schema';
 import { SerialQueue } from './serialQueue';
 import type { SqlDriver, SqlStatement } from './sqlDriver';
@@ -15,7 +15,7 @@ on conflict (id) do update set
   source_id = excluded.source_id, status = excluded.status, updated_at = excluded.updated_at,
   schema_version = excluded.schema_version, body = excluded.body`;
 
-function saveStatement(r: SessionRecord): SqlStatement {
+export function saveStatement(r: SessionRecord): SqlStatement {
   return {
     sql: SAVE,
     values: [r.id, r.startedAt, r.localDate, r.path, r.sourceId, r.status, r.updatedAt, r.schemaVersion, r.body],
@@ -46,6 +46,15 @@ export class SqliteSessionStore implements SessionStore {
     await this.write(sessions.map((session) => saveStatement(toRecord(session))));
   }
 
+  async merge(sessions: WorkoutSession[]): Promise<MergeResult> {
+    const records = sessions.map(toRecord);
+    return this.run(async () => {
+      const { toWrite, result } = mergeRecords(await this.allRows(), records);
+      if (toWrite.length > 0) await this.driver.write(toWrite.map(saveStatement));
+      return result;
+    });
+  }
+
   get(id: string): Promise<WorkoutSession | null> {
     return this.run(async () => {
       const rows = await this.rows('select id, started_at, body from sessions where id = ?', [id]);
@@ -58,17 +67,7 @@ export class SqliteSessionStore implements SessionStore {
   }
 
   exportAll(): Promise<{ sessions: WorkoutSession[]; unreadable: number }> {
-    return this.run(async () => {
-      const rows: StoredRow[] = [];
-      let last: StoredRow | undefined;
-      let batch: StoredRow[];
-      do {
-        batch = await this.pageRows(last, EXPORT_PAGE);
-        rows.push(...batch);
-        last = batch.at(-1);
-      } while (batch.length === EXPORT_PAGE);
-      return readRows(rows);
-    });
+    return this.run(async () => readRows(await this.allRows()));
   }
 
   count(): Promise<number> {
@@ -114,6 +113,18 @@ export class SqliteSessionStore implements SessionStore {
 
   private async page(before: Cursor | undefined, limit: number): Promise<SessionPage> {
     return toPage(await this.pageRows(before, limit + 1), limit);
+  }
+
+  private async allRows(): Promise<StoredRow[]> {
+    const rows: StoredRow[] = [];
+    let last: StoredRow | undefined;
+    let batch: StoredRow[];
+    do {
+      batch = await this.pageRows(last, EXPORT_PAGE);
+      rows.push(...batch);
+      last = batch.at(-1);
+    } while (batch.length === EXPORT_PAGE);
+    return rows;
   }
 
   private pageRows(before: Cursor | undefined, limit: number): Promise<StoredRow[]> {
