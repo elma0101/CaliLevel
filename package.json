@@ -16,6 +16,7 @@
     "build:mobile:test": "vite build --mode diagnostics && cap sync",
     "check:diagnostics": "tsx scripts/check-diagnostics.ts",
     "check:content": "tsx scripts/check-content.ts",
+    "content:apply-review": "tsx scripts/apply-review.ts",
     "content:status": "tsx scripts/content-status.ts",
     "e2e": "playwright test"
   },

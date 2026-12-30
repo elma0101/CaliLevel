@@ -22,3 +22,10 @@ test('every text of a tree is changed and the keys stay', () => {
   assert.match(result.a, /^⟦One .+⟧$/);
   assert.deepEqual(Object.keys(result.b), ['c_one', 'c_other']);
 });
+
+test('lists of texts are changed too, and no text stays no text', () => {
+  const result = toTestTexts({ cues: ['One.', 'Two.'], safety: [] as string[], steps: { base: { note: null } } });
+  assert.equal(result.cues.length, 2);
+  for (const cue of result.cues) assert.match(cue, /^⟦(One|Two)\. .*⟧$/);
+  assert.deepEqual([result.safety, result.steps], [[], { base: { note: null } }]);
+});

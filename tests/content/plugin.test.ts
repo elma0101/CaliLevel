@@ -1,6 +1,6 @@
 /** Real Vite builds with the plugin: a draft is never in a normal build. */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -11,7 +11,7 @@ import { loadContent, sha256 } from '../../scripts/content/load';
 import { contentPlugin } from '../../scripts/content/plugin';
 import { approvedContent, type Approvals } from '../../src/core/content/approval';
 import { ROOT } from '../files';
-import { approve, madeUpFiles, ONE, toContent, type MadeUpFiles } from './madeUp';
+import { approve, madeUpFiles, ONE, toContent, writeFiles, type MadeUpFiles } from './madeUp';
 
 const NOTHING = { exercises: [], roadmaps: [], texts: {} };
 
@@ -31,16 +31,7 @@ async function bundle(entry: string, options: Parameters<typeof contentPlugin>[0
 async function withFiles<T>(files: MadeUpFiles, extra: string, work: (entry: string, dir: string) => Promise<T>): Promise<T> {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'content-')));
   try {
-    const write = (name: string, value: unknown) => {
-      mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
-      writeFileSync(path.join(dir, name), JSON.stringify(value));
-    };
-    write('exercises.json', files.exercises);
-    for (const [name, roadmap] of Object.entries(files.roadmaps)) write(`roadmaps/${name}.json`, roadmap);
-    write('texts/en/exercises.json', files.texts.en.exercises);
-    write('texts/en/roadmaps.json', files.texts.en.roadmaps);
-    write('approvals.json', files.approvals);
-    write('ids.json', files.ids);
+    writeFiles(dir, files);
     const names = ['exercises', 'roadmaps/one', 'roadmaps/two', 'texts/en/exercises', 'texts/en/roadmaps'];
     const entry = path.join(dir, 'entry.js');
     writeFileSync(entry, `${names.map((name, n) => `import f${n} from './${name}.json';`).join('\n')}\n${extra}\nexport default [${names.map((_, n) => `f${n}`).join(', ')}];`);
@@ -68,6 +59,13 @@ test('a normal build: nothing approved, partly approved, one roadmap approved, a
   assert.deepEqual(await buildWith((files) => approve(toContent(files), /^exercise/), false), { found: [], missing: ALL });
   assert.deepEqual(await buildWith((files) => approve(toContent(files), ONE), false), { found: OF_ONE, missing: ALL.filter((key) => !OF_ONE.includes(key)) });
   assert.deepEqual(await buildWith((files) => approve(toContent(files), /./), false), { found: ALL, missing: [] });
+});
+
+test('the browser tests get a normal build with nothing approved, whatever approvals.json says', async () => {
+  const files = madeUpFiles();
+  files.approvals = approve(toContent(files), /./);
+  const code = await withFiles(files, '', (entry, dir) => bundle(entry, { drafts: false, dir, nothingApproved: true }));
+  for (const [key, texts] of textsOutside(toContent(files), NOTHING)) assert.deepEqual(texts.filter((text) => containsText(code, text)), [], key);
 });
 
 test('a test build has everything, and tells which items are drafts', async () => {

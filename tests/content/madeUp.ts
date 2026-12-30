@@ -1,4 +1,6 @@
 /** Made-up content: tests never use or approve the owner's own texts. */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { itemStates, type Approvals } from '../../src/core/content/approval';
 import type { Content, Exercise, ExerciseTexts, Roadmap, RoadmapTexts } from '../../src/core/content/types';
 import type { RawContent } from '../../src/core/content/validate';
@@ -53,3 +55,17 @@ export function approve(content: Content, match: RegExp): Approvals {
 
 /** Everything that roadmap `one` needs. */
 export const ONE = /^(roadmap\/one|exercise\/(jump|jump-hold|shared-warm-up))\/en$/;
+
+/** As the files of src/content/. */
+export function writeFiles(dir: string, files: MadeUpFiles): void {
+  const write = (name: string, value: unknown) => {
+    mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    writeFileSync(path.join(dir, name), JSON.stringify(value));
+  };
+  write('exercises.json', files.exercises);
+  for (const [name, roadmap] of Object.entries(files.roadmaps)) write(`roadmaps/${name}.json`, roadmap);
+  write('texts/en/exercises.json', files.texts.en.exercises);
+  write('texts/en/roadmaps.json', files.texts.en.roadmaps);
+  write('approvals.json', files.approvals);
+  write('ids.json', files.ids);
+}
