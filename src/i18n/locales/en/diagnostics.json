@@ -37,5 +37,16 @@
       "secondStore": "Close the database and find the data again",
       "cleanUp": "Empty the separate database"
     }
+  },
+  "content": {
+    "title": "Content",
+    "intro": "Exercises and roadmaps. A normal build has only what was approved.",
+    "drafts_one": "{{count, number}} draft",
+    "drafts_other": "{{count, number}} drafts",
+    "states": {
+      "approved": "Approved",
+      "changed": "Draft: changed since it was approved",
+      "never": "Draft: never approved"
+    }
   }
 }

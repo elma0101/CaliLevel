@@ -27,6 +27,8 @@ npm run dev
 | `npm run build:mobile` | Normal build, copied into `android/` and `ios/` |
 | `npm run build:mobile:test` | The same with Diagnostics and the test language |
 | `npm run check:diagnostics -- dist` | Fails if a normal build contains diagnostics |
+| `npm run content:status` | Lists the exercises and roadmaps that are approved, changed since, or never approved |
+| `npm run check:content -- dist` | Fails if a normal build contains a text of a draft |
 
 An APK on your own machine:
 

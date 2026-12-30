@@ -6,14 +6,15 @@ The memory of the project, for the owner and the next developer or agent. **Upda
 
 A calisthenics app with three paths: Skills, Endurance and Weighted. People use it in parks, with bright sun, chalky hands and bad signal. So it works fully offline, and **a logged set must never be lost**. There is no server, no account, no analytics and no ads.
 
-## 2. What exists (phase 0)
+## 2. What exists
 
 - Four tabs: Today (empty), Paths (three descriptions), History (saved workouts), Profile.
 - Storage of workouts, settings, backup export and import, deletion of all data.
+- The content of the muscle-up roadmap: 15 exercises, checked at every build. No screen shows it yet, and a normal build has only what the owner approved.
 - English texts, ready for other languages.
-- Diagnostics, in test builds only: test language, test workouts, facts about the storage, a check of the storage.
+- Diagnostics, in test builds only: test language, test workouts, facts about the storage, a check of the storage, the list of drafts.
 
-Nothing creates real workouts yet: exercises, roadmaps, circuits, programs, a session player, timers and reminders come in later phases.
+Nothing creates real workouts yet: circuits, programs, a session player, timers and reminders come in later phases.
 
 ## 3. Structure
 
@@ -22,13 +23,15 @@ React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, Capacitor 9, Node 24, n
 ```
 src/app/         Start-up, routes, tabs, back button, error screens
 src/features/    today, paths, history, profile, diagnostics
-src/core/        Pure TypeScript: records and checks, store interfaces, backup, routes, dates
+src/core/        Pure TypeScript: records and checks, store interfaces, backup, routes, dates;
+                 content/: types, checks and approval of the content
+src/content/     Exercises and roadmaps: JSON files, and index.ts for the app
 src/platform/    Everything that touches Capacitor or browser storage
 src/ui/          Shared interface pieces, tokens.css (the look), styles.css
 src/i18n/        Set-up and locales/en/*.json
 tests/           Tests of the rules of the project, and test helpers
 e2e/             Browser tests (Playwright)
-scripts/         Check that normal builds have no diagnostics
+scripts/         Checks of finished builds; content/: reading the content, and its Vite plugin
 ```
 
 Rules that tests enforce:
@@ -68,11 +71,40 @@ Keep files under about 300 lines.
 
 **Phone backups:** the workouts stay on the phone. Android: `data_extraction_rules.xml` (12 and newer: no cloud, but direct transfer is allowed) and `backup_rules.xml` (older: nothing). iOS: `iosExcludeFromBackup`.
 
-## 5. Settings
+## 5. Content
+
+```
+src/content/
+  exercises.json          Facts without language: id, kind, equipment, joints, links
+  roadmaps/<id>.json      Steps, sets and standards
+  texts/<language>/       exercises.json and roadmaps.json, by id
+  approvals.json          What the owner approved
+  ids.json                Every id ever published
+```
+
+**The coaching texts, sets and standards belong to the owner.** Never write, reword or complete one, and never approve one, also not to make a test pass. Tests use made-up content (`tests/content/madeUp.ts`).
+
+- **Ids are for ever.** People's histories point to them (`LoggedSet.exerciseId`). Never rename, reuse or remove one. The checks compare the content with `ids.json`.
+- **Checks:** `validateContent` (`core/content/validate.ts`) returns every problem at once, with file, id and field. It runs in `npm test` and stops every build.
+- **Approval:** an item is an exercise or a roadmap in one language, such as `exercise/strict-pull-up/en`. Its fingerprint is the SHA-256 of `{facts, texts}` as JSON with sorted keys. It is approved while `approvals.json` has that same fingerprint: any change to a text or a number makes it a draft again. A new field in a file changes its fingerprint too. `npm run content:status` shows the state.
+- **Normal builds** have a roadmap only if it and all of its exercises are approved in that language. The Vite plugin (`scripts/content/plugin.ts`) replaces each file by its approved part. **Test builds** have everything, and `virtual:content-review` gives the state of each item. `npm run check:content` proves both in CI.
+- App code imports `src/content/index.ts` only, never the JSON files.
+
+**To add an exercise:**
+1. Get its facts and texts from the owner.
+2. Add the facts to `exercises.json`, the texts to `texts/en/exercises.json` under the same id, and the id to `ids.json`.
+3. Use it in a roadmap. That changes the roadmap, so the owner approves the roadmap again too.
+4. Run `npm test`.
+
+A new roadmap or language also needs its import in `index.ts`; a test finds it when it is missing.
+
+`tests/content/muscle-up-content.json` is the owner's original file. A test proves that `scripts/split-content.ts` changed nothing when it made the files above.
+
+## 6. Settings
 
 `language` and `lastBackupDate`, under the key `app_settings_v1`: Preferences in the app, `localStorage` on the web. Missing or wrong values become the defaults. The web version ignores write errors, so never use it for workouts.
 
-## 6. Backup file
+## 7. Backup file
 
 `{ app: 'calisthenics-app', format: 1, exportedAt, settings, sessions }`, named `training-backup-YYYY-MM-DD.json`. Rules in `core/backup.ts`:
 - The whole file is checked before anything is written. One invalid session refuses the file. The limit is 20 MB.
@@ -80,13 +112,13 @@ Keep files under about 300 lines.
 - The language is imported, the last backup date is not.
 - Closing the share sheet does not count as a backup.
 
-## 7. Languages
+## 8. Languages
 
 - Every text is in `src/i18n/locales/en/`. A missing key fails the type check. Use plurals (`_one`, `_other`) and `{{count, number}}`; dates go through `formatDay`.
 - To add a language: its files, an entry in `i18n/`, and in the list of `ProfileScreen`. The language row appears when there are two.
 - The test language (`en-XB`) is made from English: right to left, longer, in `⟦ ⟧`. The browser tests use it to find texts written in the code.
 
-## 8. Builds
+## 9. Builds
 
 `__DIAGNOSTICS__` is on in `npm run dev` and in test builds, off in normal builds. `scripts/check-diagnostics.ts` proves it in CI.
 
@@ -94,7 +126,7 @@ The Android debug build is a separate app: id with `.test`, "Test" in its name, 
 
 The version is in `package.json`; Android reads it, and a test compares the iOS one.
 
-## 9. Known limits
+## 10. Known limits
 
 - The app icon and launch image are Capacitor's defaults until the design phase.
 - An exported file stays in the app's cache folder until the phone clears it.

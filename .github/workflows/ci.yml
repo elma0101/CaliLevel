@@ -32,12 +32,16 @@ jobs:
       - run: npm run build
       - name: No diagnostics in the normal build
         run: npm run check:diagnostics -- dist
+      - name: No draft texts in the normal build
+        run: npm run check:content -- dist
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser tests (on the test build)
         run: npm run e2e
       - name: The check above can find diagnostics
         run: npm run check:diagnostics -- dist-test --present
+      - name: The test build has every text
+        run: npm run check:content -- dist-test --present
       - name: Keep the browser report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -89,6 +93,8 @@ jobs:
         run: npm run build:mobile
       - name: No diagnostics in the files of the release build
         run: npm run check:diagnostics -- android/app/src/main/assets/public
+      - name: No draft texts in the files of the release build
+        run: npm run check:content -- android/app/src/main/assets/public
       - name: Release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon

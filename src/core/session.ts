@@ -1,6 +1,6 @@
 /** A workout as it is stored, and the check of every field when it is read. */
-import { isoDateToDayNumber } from './dates';
-import { isUuid } from './uuid';
+import { isoDateToDayNumber } from './dates.ts';
+import { isUuid } from './uuid.ts';
 
 export const PATH_IDS = ['skills', 'endurance', 'weighted'] as const;
 export type PathId = (typeof PATH_IDS)[number];
