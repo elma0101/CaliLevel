@@ -1,0 +1,30 @@
+{
+  "exercises": [
+    "strict-pull-up",
+    "parallel-bar-dip",
+    "hollow-body-hold",
+    "explosive-pull-up",
+    "chest-to-bar-pull-up",
+    "straight-bar-dip",
+    "top-support-hold",
+    "low-bar-transition",
+    "negative-muscle-up",
+    "jumping-muscle-up",
+    "band-assisted-muscle-up",
+    "strict-muscle-up",
+    "scapular-pull-up",
+    "wrist-rocks",
+    "band-external-rotation"
+  ],
+  "roadmaps": [
+    "muscle-up"
+  ],
+  "steps": [
+    "muscle-up/base",
+    "muscle-up/build",
+    "muscle-up/control",
+    "muscle-up/assist",
+    "muscle-up/unlock",
+    "muscle-up/own-it"
+  ]
+}

@@ -56,6 +56,13 @@ test('the plugin has one SQLiteConnection: a second one would close the database
   assert.deepEqual(makers.map(({ path: file }) => file), ['src/platform/storage/sqliteConnections.ts']);
 });
 
+test('only src/content/index.ts imports the content files', () => {
+  const users = readFiles('src', /\.tsx?$/).filter(({ path: file, text }) =>
+    importsOf(text).some((name) => name.endsWith('.json') && targetPath(file, name)?.startsWith('src/content/')),
+  );
+  assert.deepEqual(users.map(({ path: file }) => file), ['src/content/index.ts']);
+});
+
 test('the check finds each kind of forbidden import', () => {
   const bad: SourceFile[] = [
     { path: 'src/core/a.ts', text: "import { useState } from 'react';" },

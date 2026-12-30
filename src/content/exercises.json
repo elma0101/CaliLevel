@@ -1,0 +1,225 @@
+[
+  {
+    "id": "strict-pull-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "elbow": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": "explosive-pull-up",
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "parallel-bar-dip",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "parallel-bars"
+    ],
+    "joints": {
+      "shoulder": "high",
+      "elbow": "high"
+    },
+    "easierId": null,
+    "harderId": "straight-bar-dip",
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "hollow-body-hold",
+    "kind": "hold",
+    "perSide": false,
+    "equipment": [
+      "floor"
+    ],
+    "joints": {},
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "explosive-pull-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "elbow": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": "chest-to-bar-pull-up",
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "chest-to-bar-pull-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "elbow": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "straight-bar-dip",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "wrist": "high",
+      "elbow": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "top-support-hold",
+    "kind": "hold",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "wrist": "high",
+      "elbow": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "low-bar-transition",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "low-bar"
+    ],
+    "joints": {
+      "wrist": "high",
+      "elbow": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "negative-muscle-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar",
+      "box"
+    ],
+    "joints": {
+      "elbow": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": true
+  },
+  {
+    "id": "jumping-muscle-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "low-bar"
+    ],
+    "joints": {
+      "wrist": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "band-assisted-muscle-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar",
+      "band"
+    ],
+    "joints": {
+      "elbow": "high",
+      "shoulder": "high"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "strict-muscle-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "elbow": "high",
+      "shoulder": "high",
+      "wrist": "high"
+    },
+    "easierId": "band-assisted-muscle-up",
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "scapular-pull-up",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "high-bar"
+    ],
+    "joints": {
+      "shoulder": "light"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "wrist-rocks",
+    "kind": "reps",
+    "perSide": false,
+    "equipment": [
+      "floor"
+    ],
+    "joints": {
+      "wrist": "light"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  },
+  {
+    "id": "band-external-rotation",
+    "kind": "reps",
+    "perSide": true,
+    "equipment": [
+      "band"
+    ],
+    "joints": {
+      "shoulder": "light"
+    },
+    "easierId": null,
+    "harderId": null,
+    "notOnConsecutiveDays": false
+  }
+]

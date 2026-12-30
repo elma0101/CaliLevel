@@ -1,0 +1,35 @@
+{
+  "muscle-up": {
+    "name": "Muscle-up",
+    "summary": "From 8 strict pull-ups to 3 muscle-ups in a row.",
+    "stepRule": "A step is complete when you meet its standard on two different days, with clean form and no pain warning.",
+    "setRule": "Rest 2 to 3 minutes between hard sets, and stop each set with at least one clean rep left.",
+    "painRule": "Any sharp pain ends the exercise for that day.",
+    "steps": {
+      "base": {
+        "name": "Base",
+        "note": null
+      },
+      "build": {
+        "name": "Build",
+        "note": null
+      },
+      "control": {
+        "name": "Control",
+        "note": null
+      },
+      "assist": {
+        "name": "Assist",
+        "note": null
+      },
+      "unlock": {
+        "name": "Unlock",
+        "note": "A small forward swing before the pull counts. Kicking, or one elbow passing the bar first, does not."
+      },
+      "own-it": {
+        "name": "Own it",
+        "note": null
+      }
+    }
+  }
+}

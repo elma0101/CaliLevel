@@ -1,0 +1,243 @@
+{
+  "id": "muscle-up",
+  "path": "skills",
+  "standardDays": 2,
+  "restBetweenHardSetsSeconds": [
+    120,
+    180
+  ],
+  "warmUp": [
+    {
+      "exerciseId": "scapular-pull-up",
+      "sets": 2,
+      "reps": [
+        8,
+        8
+      ],
+      "holdSeconds": null
+    },
+    {
+      "exerciseId": "wrist-rocks",
+      "sets": 2,
+      "reps": [
+        10,
+        10
+      ],
+      "holdSeconds": null
+    }
+  ],
+  "jointWork": [
+    {
+      "exerciseId": "band-external-rotation",
+      "sets": 2,
+      "reps": [
+        12,
+        15
+      ],
+      "holdSeconds": null
+    }
+  ],
+  "steps": [
+    {
+      "id": "base",
+      "exercises": [
+        {
+          "exerciseId": "strict-pull-up",
+          "sets": 4,
+          "reps": [
+            5,
+            8
+          ],
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "parallel-bar-dip",
+          "sets": 4,
+          "reps": [
+            6,
+            10
+          ],
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "hollow-body-hold",
+          "sets": 3,
+          "reps": null,
+          "holdSeconds": [
+            20,
+            30
+          ]
+        }
+      ],
+      "standard": [
+        {
+          "exerciseId": "strict-pull-up",
+          "reps": 8,
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "parallel-bar-dip",
+          "reps": 10,
+          "holdSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "exercises": [
+        {
+          "exerciseId": "explosive-pull-up",
+          "sets": 5,
+          "reps": [
+            3,
+            3
+          ],
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "chest-to-bar-pull-up",
+          "sets": 4,
+          "reps": [
+            3,
+            5
+          ],
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "straight-bar-dip",
+          "sets": 4,
+          "reps": [
+            4,
+            6
+          ],
+          "holdSeconds": null
+        }
+      ],
+      "standard": [
+        {
+          "exerciseId": "chest-to-bar-pull-up",
+          "reps": 5,
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "straight-bar-dip",
+          "reps": 5,
+          "holdSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "exercises": [
+        {
+          "exerciseId": "top-support-hold",
+          "sets": 3,
+          "reps": null,
+          "holdSeconds": [
+            15,
+            20
+          ]
+        },
+        {
+          "exerciseId": "low-bar-transition",
+          "sets": 4,
+          "reps": [
+            4,
+            5
+          ],
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "negative-muscle-up",
+          "sets": 4,
+          "reps": [
+            2,
+            3
+          ],
+          "holdSeconds": null,
+          "loweringSeconds": 5
+        }
+      ],
+      "standard": [
+        {
+          "exerciseId": "negative-muscle-up",
+          "reps": 3,
+          "holdSeconds": null,
+          "loweringSeconds": 5
+        }
+      ]
+    },
+    {
+      "id": "assist",
+      "exercises": [
+        {
+          "exerciseId": "jumping-muscle-up",
+          "sets": 4,
+          "reps": [
+            3,
+            4
+          ],
+          "holdSeconds": null
+        },
+        {
+          "exerciseId": "band-assisted-muscle-up",
+          "sets": 4,
+          "reps": [
+            2,
+            3
+          ],
+          "holdSeconds": null
+        }
+      ],
+      "standard": [
+        {
+          "exerciseId": "band-assisted-muscle-up",
+          "reps": 3,
+          "holdSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "unlock",
+      "exercises": [
+        {
+          "exerciseId": "strict-muscle-up",
+          "sets": 5,
+          "reps": [
+            1,
+            1
+          ],
+          "holdSeconds": null
+        }
+      ],
+      "standard": [
+        {
+          "exerciseId": "strict-muscle-up",
+          "reps": 1,
+          "holdSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "own-it",
+      "exercises": [
+        {
+          "exerciseId": "strict-muscle-up",
+          "sets": 3,
+          "reps": [
+            2,
+            3
+          ],
+          "holdSeconds": null
+        }
+      ],
+      "standard": [
+        {
+          "exerciseId": "strict-muscle-up",
+          "reps": 3,
+          "holdSeconds": null
+        }
+      ]
+    }
+  ]
+}
