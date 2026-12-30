@@ -22,6 +22,7 @@
     "retry": "Try again"
   },
   "store": {
+    "opening": "Your workouts are being opened…",
     "failedTitle": "Your workouts could not be opened",
     "failedBody": "Nothing was deleted. Try again. If it keeps happening, close the app and open it again.",
     "newerTitle": "Update the app",
