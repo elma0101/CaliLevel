@@ -26,7 +26,7 @@ function contrast(a: string, b: string): number {
 }
 
 const PAIRS = ['text', 'muted', 'accent'].flatMap((text) => [[text, 'page'], [text, 'surface']]);
-PAIRS.push(['on-accent', 'accent']);
+PAIRS.push(['on-accent', 'accent'], ['on-danger', 'danger']);
 
 for (const [theme, text] of [['light', lightCss], ['dark', darkCss]] as const) {
   test(`${theme} theme`, () => {

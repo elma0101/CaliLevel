@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { initI18n } from '../i18n';
+import { changeLanguage, initI18n, knownLanguages, onLanguageChange } from '../i18n';
+import { createAppSettings } from '../platform/settings/AppSettings';
 import { createSessionStore } from '../platform/storage/createSessionStore';
 import { ErrorScreen } from '../ui/ErrorScreen';
 import { App, type Diagnostics } from './App';
@@ -17,12 +18,18 @@ export async function start(container: HTMLElement): Promise<void> {
       diagnostics = await import('../features/diagnostics');
       diagnostics.install();
     }
+    const settings = await createAppSettings();
+    await settings.load(knownLanguages());
+    await changeLanguage(settings.current.language);
+    onLanguageChange((language) => {
+      settings.update({ language }).catch((error: unknown) => console.error(error));
+    });
     const store = await createSessionStore();
     root.render(
       <StrictMode>
         <ErrorBoundary>
           <StoreGate store={store}>
-            <App store={store} diagnostics={diagnostics} />
+            <App store={store} settings={settings} diagnostics={diagnostics} />
           </StoreGate>
         </ErrorBoundary>
       </StrictMode>,

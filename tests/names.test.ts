@@ -20,6 +20,7 @@ test('the native projects have the same name, id and version', () => {
   const { version } = JSON.parse(read('package.json')) as { version: string };
   const strings = read('android/app/src/main/res/values/strings.xml');
   assert.ok(strings.includes(`<string name="app_name">${APP_NAME}</string>`));
+  assert.ok(strings.includes(`<string name="title_activity_main">${APP_NAME}</string>`));
   assert.ok(read('ios/App/App/Info.plist').includes(`<string>${APP_NAME}</string>`));
 
   assert.ok(read('android/app/build.gradle').includes(`applicationId "${APP_ID}"`));
