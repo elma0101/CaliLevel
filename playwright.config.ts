@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4179;
+/** A normal build with nothing approved, for e2e/normal-build.spec.ts. */
+export const NORMAL_BUILD_URL = 'http://localhost:4178';
 
-/** The browser tests run on the test build, which has the test language. */
+/** The browser tests run on a test build, which has the test language. In it, everything is a draft. */
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -15,9 +17,16 @@ export default defineConfig({
     hasTouch: true,
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: `npm run build:test && npx vite preview --outDir dist-test --port ${PORT} --strictPort`,
-    port: PORT,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `npx vite build --mode diagnostics-nothing-approved --outDir dist-test && npx vite preview --outDir dist-test --port ${PORT} --strictPort`,
+      port: PORT,
+      reuseExistingServer: false,
+    },
+    {
+      command: 'npx vite build --mode nothing-approved --outDir dist-normal && npx vite preview --mode nothing-approved --outDir dist-normal --port 4178 --strictPort',
+      port: 4178,
+      reuseExistingServer: false,
+    },
+  ],
 });

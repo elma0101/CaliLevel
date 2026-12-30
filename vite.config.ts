@@ -9,10 +9,11 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 
 export default defineConfig(({ command, mode }) => {
   // On in `npm run dev` and in the test builds (`--mode diagnostics`), off in normal builds.
-  const diagnostics = command === 'serve' || mode === 'diagnostics';
+  // The browser tests add `nothing-approved` to the mode: they must not depend on what the owner approves.
+  const diagnostics = command === 'serve' || mode.startsWith('diagnostics');
   return {
     plugins: [
-      contentPlugin({ drafts: diagnostics }),
+      contentPlugin({ drafts: diagnostics, nothingApproved: mode.endsWith('nothing-approved') }),
       react(),
       tailwindcss(),
       {
