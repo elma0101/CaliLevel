@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { importSessions, makeBackup, MAX_BACKUP_BYTES, parseBackup, summarise, type Backup, type BackupSummary } from '../../core/backup';
+import { makeBackup, MAX_BACKUP_BYTES, parseBackup, summarise, type Backup, type BackupSummary } from '../../core/backup';
 import { getLocalDateIso } from '../../core/dates';
 import type { SessionStore } from '../../core/sessionStore';
 import { DEFAULT_SETTINGS, parseSettings, type SettingsStore } from '../../core/settings';
@@ -55,7 +55,7 @@ export function useData(store: SessionStore, settings: SettingsStore) {
     run(t('importing.failed'), async () => {
       if (!chosen) return [];
       setSheet(null);
-      const { added, updated } = await importSessions(store, chosen.backup);
+      const { added, updated } = await store.merge(chosen.backup.sessions);
       // The date of the last backup is not taken: it was made on another phone, or before.
       const { language } = parseSettings(chosen.backup.settings, knownLanguages());
       if (language !== settings.current.language) await changeLanguage(language);

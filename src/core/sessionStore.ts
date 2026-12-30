@@ -20,6 +20,11 @@ export interface StoreInfo {
   version: number;
 }
 
+export interface MergeResult {
+  added: number;
+  updated: number;
+}
+
 /**
  * Every call can fail, and the caller must show it. A write resolves only when the data is
  * written. Calls run one after the other, in the order in which they were made.
@@ -31,6 +36,11 @@ export interface SessionStore {
   put(session: WorkoutSession): Promise<void>;
   /** All or nothing. */
   putMany(sessions: WorkoutSession[]): Promise<void>;
+  /**
+   * Adds sessions from a backup. The same id: the newer `updatedAt` wins, and the one of this
+   * store when they are equal. All or nothing, and nothing else can be saved in between.
+   */
+  merge(sessions: WorkoutSession[]): Promise<MergeResult>;
   /** Null when there is none; an error when the record is damaged. */
   get(id: string): Promise<WorkoutSession | null>;
   /** Newest first. */

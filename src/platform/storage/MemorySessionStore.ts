@@ -1,7 +1,7 @@
 /** For tests only: the app never keeps workouts only in memory (tests/architecture.test.ts). */
 import type { WorkoutSession } from '../../core/session';
-import type { Cursor, SessionPage, SessionStore, StoreInfo } from '../../core/sessionStore';
-import { readOne, readRows, toPage, toRecord, type SessionRecord } from './records';
+import type { Cursor, MergeResult, SessionPage, SessionStore, StoreInfo } from '../../core/sessionStore';
+import { mergeRecords, readOne, readRows, toPage, toRecord, type SessionRecord } from './records';
 import { SerialQueue } from './serialQueue';
 
 export class MemorySessionStore implements SessionStore {
@@ -19,13 +19,15 @@ export class MemorySessionStore implements SessionStore {
 
   async putMany(sessions: WorkoutSession[]): Promise<void> {
     const records = sessions.map(toRecord);
-    await this.queue.run(async () => {
-      const copy = new Map(this.records);
-      for (const record of records) {
-        this.beforeWrite(record);
-        copy.set(record.id, record);
-      }
-      this.records = copy;
+    await this.queue.run(async () => this.write(records));
+  }
+
+  async merge(sessions: WorkoutSession[]): Promise<MergeResult> {
+    const records = sessions.map(toRecord);
+    return this.queue.run(async () => {
+      const { toWrite, result } = mergeRecords([...this.records.values()], records);
+      this.write(toWrite);
+      return result;
     });
   }
 
@@ -64,6 +66,16 @@ export class MemorySessionStore implements SessionStore {
 
   async info(): Promise<StoreInfo> {
     return { type: 'memory', version: 1 };
+  }
+
+  /** All or nothing. */
+  private write(records: SessionRecord[]): void {
+    const copy = new Map(this.records);
+    for (const record of records) {
+      this.beforeWrite(record);
+      copy.set(record.id, record);
+    }
+    this.records = copy;
   }
 
   private sorted(): SessionRecord[] {

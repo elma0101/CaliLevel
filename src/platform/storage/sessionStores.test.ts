@@ -145,6 +145,62 @@ for (const [name, create] of Object.entries({ sqlite, indexedDb, memory })) {
       assert.deepEqual((await store.exportAll()).sessions, [makeSession(1)]);
     });
 
+    test('merge: the newer session wins in both directions, and the one of the store when they are equal', async () => {
+      const { store } = create();
+      await store.putMany([
+        makeSession(1, { updatedAt: 10, path: 'skills' }),
+        makeSession(2, { updatedAt: 20, path: 'skills' }),
+        makeSession(3, { updatedAt: 30, path: 'skills' }),
+        makeSession(4, { path: 'skills' }),
+      ]);
+      const incoming = [
+        makeSession(1, { updatedAt: 11, path: 'weighted' }),
+        makeSession(2, { updatedAt: 19, path: 'weighted' }),
+        makeSession(3, { updatedAt: 30, path: 'weighted' }),
+        makeSession(5, { path: 'weighted' }),
+      ];
+      assert.deepEqual(await store.merge(incoming), { added: 1, updated: 1 });
+      const paths = Object.fromEntries((await store.exportAll()).sessions.map((session) => [session.id, session.path]));
+      assert.deepEqual(paths, { [uuid(1)]: 'weighted', [uuid(2)]: 'skills', [uuid(3)]: 'skills', [uuid(4)]: 'skills', [uuid(5)]: 'weighted' });
+      assert.deepEqual(await store.merge(incoming), { added: 0, updated: 0 }, 'a second time changes nothing');
+      assert.deepEqual(await store.merge([]), { added: 0, updated: 0 });
+    });
+
+    test('merge: the same session twice in one file, the newer one wins', async () => {
+      const { store } = create();
+      assert.deepEqual(await store.merge([makeSession(1, { updatedAt: 9 }), makeSession(1, { updatedAt: 5 })]), { added: 1, updated: 0 });
+      assert.equal((await store.get(uuid(1)))?.updatedAt, 9);
+    });
+
+    test('merge: a failure halfway or an invalid session changes nothing', async () => {
+      const { store, failOn } = create();
+      await store.put(makeSession(1, { updatedAt: 1 }));
+      failOn(uuid(3));
+      await assert.rejects(store.merge([makeSession(1, { updatedAt: 2 }), makeSession(2), makeSession(3)]), /disk full/);
+      failOn(null);
+      await assert.rejects(store.merge([makeSession(2), { ...makeSession(3), id: 'x' }]), /id/);
+      assert.deepEqual((await store.exportAll()).sessions, [makeSession(1, { updatedAt: 1 })]);
+    });
+
+    test('merge: a good copy replaces a damaged record', async () => {
+      const { store, damage } = create();
+      await store.put(makeSession(1));
+      await damage(uuid(1));
+      assert.deepEqual(await store.merge([makeSession(1, { updatedAt: 1 })]), { added: 1, updated: 0 });
+      assert.deepEqual((await store.exportAll()).sessions, [makeSession(1, { updatedAt: 1 })]);
+    });
+
+    test('merge: a save made during a merge is never overwritten by an older session', async () => {
+      const { store } = create();
+      await store.put(makeSession(1, { updatedAt: 1 }));
+      const merging = store.merge([makeSession(1, { updatedAt: 5, path: 'weighted' }), makeSession(2)]);
+      const saving = store.put(makeSession(1, { updatedAt: 10, path: 'endurance' }));
+      assert.deepEqual(await merging, { added: 1, updated: 1 });
+      await saving;
+      assert.deepEqual(await store.get(uuid(1)), makeSession(1, { updatedAt: 10, path: 'endurance' }));
+      assert.equal(await store.count(), 2);
+    });
+
     test('a damaged record is skipped and counted, in the middle and at the end of a page', async () => {
       const { store, damage } = create();
       await store.putMany(Array.from({ length: 9 }, (_, n) => makeSession(n)));
