@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { loadContent, sha256 } from '../scripts/content/load';
 import { itemStates } from '../src/core/content/approval';
 import { applyReview, parseReviewFile } from '../src/core/content/review';
-import { panel } from './helpers';
+import { expectNoOverflow, panel, textsWithoutMarks, useTestLanguage } from './helpers';
 
 /** The build of these tests has nothing approved (playwright.config.ts), so every item is a draft. */
 const { content } = loadContent();
@@ -93,4 +93,68 @@ test('the review stays when all the data is deleted', async ({ page }) => {
   await page.reload();
   await openReview(page);
   await expect(item(page, drafts[0]!.key)).toHaveAttribute('data-review', 'approved');
+});
+
+test('answers that cannot be read are not lost, and Try again brings them back', async ({ page }) => {
+  const [first, second] = [drafts[0]!, drafts[1]!];
+  const saved = JSON.stringify([{ item: first.key, fingerprint: first.fingerprint, decision: 'approve', note: null }]);
+  await page.addInitScript((text) => {
+    localStorage.setItem('content_review_v1', text);
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key === 'content_review_v1' && !('readable' in window)) throw new Error('no access');
+      return read.call(this, key);
+    };
+  }, saved);
+  const message = 'Your earlier answers could not be read. Nothing was deleted.';
+  const open = page.locator('section:not([inert])');
+  const retry = open.getByRole('button', { name: 'Try again' });
+
+  await openReview(page);
+  await expect(open.getByText(message)).toBeVisible();
+  await expect(open.getByRole('button', { name: 'Share my review' })).toBeDisabled();
+  await expect(page.getByText('left to review')).toHaveCount(0);
+  await retry.click();
+  await expect(open.getByText(message), 'it still cannot be read').toBeVisible();
+
+  await item(page, second.key).getByRole('button').click();
+  await expect(bar(page)).toHaveText(message);
+  await expect(open.getByRole('button', { name: 'Approve' })).toBeDisabled();
+  await expect(open.getByRole('button', { name: 'Needs a change' })).toBeDisabled();
+
+  await page.evaluate(() => Object.assign(window, { readable: true }));
+  await retry.click();
+  await expect(bar(page)).toHaveText('Draft. Not reviewed');
+  await expect(retry).toHaveCount(0);
+  await open.getByRole('button', { name: 'Approve' }).click();
+  await expect(bar(page)).toHaveText('Draft. Approved');
+  await back(page);
+  await expect(item(page, first.key), 'the earlier answer').toHaveAttribute('data-review', 'approved');
+  await expect(item(page, second.key)).toHaveAttribute('data-review', 'approved');
+  await expect(page.getByRole('button', { name: 'Share my review' })).toBeEnabled();
+});
+
+test('damaged answers are copied, and Review content says so', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('content_review_v1', '[{"item":'));
+  await openReview(page);
+  await expect(page.getByText('Your earlier answers were damaged, so this list started empty. A copy of them was kept.')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('content_review_v1_damaged_1'))).toBe('[{"item":');
+});
+
+test('the message about unread answers fits, also in the test language at 200 %', async ({ page }) => {
+  await page.addInitScript(() => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key === 'content_review_v1') throw new Error('no access');
+      return read.call(this, key);
+    };
+  });
+  await useTestLanguage(page);
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  for (const address of ['review', `review/${drafts[0]!.key.split('/').slice(0, 2).join('/')}`]) {
+    await page.goto(`/#/profile/diagnostics/${address}`);
+    await expect(page.locator('section:not([inert]) [data-review="unread"]').first()).toBeVisible();
+    await expectNoOverflow(page);
+    expect(await textsWithoutMarks(page)).toEqual([]);
+  }
 });

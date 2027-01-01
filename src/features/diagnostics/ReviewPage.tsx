@@ -21,8 +21,9 @@ interface ReviewPageProps {
 
 /** Every exercise and roadmap with its state, and the file with the answers. */
 export function ReviewPage({ onOpen, id: address, covered, onBack }: ReviewPageProps) {
-  const { t, i18n } = useTranslation('diagnostics');
-  const { items } = useReview();
+  const { t, i18n } = useTranslation(['diagnostics', 'common']);
+  const { items, state, retry } = useReview();
+  const unread = state === 'unread';
   const [message, setMessage] = useState('');
   const answers = items.flatMap((item) => (item.answer ? [item.answer] : []));
 
@@ -37,8 +38,15 @@ export function ReviewPage({ onOpen, id: address, covered, onBack }: ReviewPageP
     <PushPage title={t('review.title')} id={address} covered={covered} onBack={onBack}>
       <div className="flex flex-col gap-3">
         <p>{t('review.intro')}</p>
-        <p className="font-semibold">{t('review.left', { count: items.filter((item) => isLeft(item.review)).length })}</p>
-        <Button look="main" disabled={answers.length === 0} onClick={() => void share()}>
+        <p role="status" className="font-semibold empty:hidden">
+          {unread ? t('review.unread') : state === 'copied' ? t('review.copied') : ''}
+        </p>
+        {unread ? (
+          <Button onClick={() => void retry()}>{t('common:error.retry')}</Button>
+        ) : (
+          <p className="font-semibold">{t('review.left', { count: items.filter((item) => isLeft(item.review)).length })}</p>
+        )}
+        <Button look="main" disabled={unread || answers.length === 0} onClick={() => void share()}>
           {t('review.share')}
         </Button>
         <p role="status">{message}</p>
@@ -47,10 +55,10 @@ export function ReviewPage({ onOpen, id: address, covered, onBack }: ReviewPageP
             const [kind, id] = key.split('/') as [ContentItem['kind'], string, string];
             const { name } = textsIn(content, i18n.language, (all) => (kind === 'roadmap' ? all.roadmaps[id] : all.exercises[id]));
             return (
-              <li key={key} data-item={key} data-review={review}>
+              <li key={key} data-item={key} data-review={unread ? 'unread' : review}>
                 <Row
                   label={kind === 'roadmap' ? t('review.roadmap', { name }) : name}
-                  value={t(`review.states.${review}`)}
+                  value={unread ? undefined : t(`review.states.${review}`)}
                   onClick={() => onOpen(`${kind}/${id}`)}
                 />
               </li>

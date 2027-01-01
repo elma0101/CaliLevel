@@ -8,14 +8,15 @@ import { useReview } from './review';
 
 /** At the bottom of a draft: approve it, or say what must change. */
 export function ReviewBar({ itemKey }: { itemKey: string }) {
-  const { t } = useTranslation('diagnostics');
-  const { items, save } = useReview();
+  const { t } = useTranslation(['diagnostics', 'common']);
+  const { items, state, save, retry } = useReview();
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState('');
   const [failed, setFailed] = useState(false);
   const titleId = useId();
   const noteId = useId();
   const item = items.find(({ key }) => key === itemKey)!;
+  const unread = state === 'unread';
 
   const answer = async (decision: Decision) => {
     setAsking(false);
@@ -34,14 +35,17 @@ export function ReviewBar({ itemKey }: { itemKey: string }) {
 
   return (
     <BottomBar>
-      <p role="status" data-review={item.review}>
-        {failed ? t('review.failed') : t('review.draft', { state: t(`review.states.${item.review}`) })}
+      <p role="status" data-review={unread ? 'unread' : item.review}>
+        {unread ? t('review.unread') : failed ? t('review.failed') : t('review.draft', { state: t(`review.states.${item.review}`) })}
       </p>
+      {unread && <Button onClick={() => void retry()}>{t('common:error.retry')}</Button>}
       <div className="flex flex-wrap gap-2 *:w-auto *:grow">
-        <Button look="main" onClick={() => void answer('approve')}>
+        <Button look="main" disabled={unread} onClick={() => void answer('approve')}>
           {t('review.approve')}
         </Button>
-        <Button onClick={ask}>{t('review.change')}</Button>
+        <Button disabled={unread} onClick={ask}>
+          {t('review.change')}
+        </Button>
       </div>
       <BottomSheet open={asking} onClose={() => setAsking(false)} labelledBy={titleId}>
         <div className="flex flex-col gap-3">

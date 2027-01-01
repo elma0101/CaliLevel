@@ -45,6 +45,8 @@
     "left_one": "{{count, number}} item left to review",
     "left_other": "{{count, number}} items left to review",
     "roadmap": "Roadmap: {{name}}",
+    "unread": "Your earlier answers could not be read. Nothing was deleted.",
+    "copied": "Your earlier answers were damaged, so this list started empty. A copy of them was kept.",
     "share": "Share my review",
     "shared": "The review file was made.",
     "notShared": "The review file could not be made. Try again.",
