@@ -6,6 +6,7 @@
  */
 export interface StorageAdapter {
   readonly kind: 'local' | 'preferences' | 'memory';
+  /** Null when nothing is saved. Fails when it cannot be read: that is not the same. */
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
   remove(key: string): Promise<void>;
@@ -20,13 +21,7 @@ export interface WebStorageLike {
 export function createLocalStorageAdapter(storage: WebStorageLike): StorageAdapter {
   return {
     kind: 'local',
-    async get(key) {
-      try {
-        return storage.getItem(key);
-      } catch {
-        return null;
-      }
-    },
+    get: async (key) => storage.getItem(key),
     async set(key, value) {
       try {
         storage.setItem(key, value);

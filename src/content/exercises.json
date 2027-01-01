@@ -96,7 +96,8 @@
     ],
     "joints": {
       "wrist": "high",
-      "elbow": "high"
+      "elbow": "high",
+      "shoulder": "high"
     },
     "easierId": null,
     "harderId": null,
@@ -111,7 +112,8 @@
     ],
     "joints": {
       "wrist": "high",
-      "elbow": "high"
+      "elbow": "high",
+      "shoulder": "high"
     },
     "easierId": null,
     "harderId": null,
@@ -127,7 +129,8 @@
     ],
     "joints": {
       "elbow": "high",
-      "shoulder": "high"
+      "shoulder": "high",
+      "wrist": "high"
     },
     "easierId": null,
     "harderId": null,
@@ -138,11 +141,13 @@
     "kind": "reps",
     "perSide": false,
     "equipment": [
-      "low-bar"
+      "low-bar",
+      "box"
     ],
     "joints": {
       "wrist": "high",
-      "shoulder": "high"
+      "shoulder": "high",
+      "elbow": "high"
     },
     "easierId": null,
     "harderId": null,
@@ -158,7 +163,8 @@
     ],
     "joints": {
       "elbow": "high",
-      "shoulder": "high"
+      "shoulder": "high",
+      "wrist": "high"
     },
     "easierId": null,
     "harderId": null,

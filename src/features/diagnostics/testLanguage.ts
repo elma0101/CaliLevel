@@ -14,13 +14,14 @@ export function toTestText(text: string): string {
   return `⟦${text} ${filler}⟧`;
 }
 
-/** The same tree of texts, in the test language. */
-export function toTestTexts(tree: object): object {
-  return Object.fromEntries(
-    Object.entries(tree).map(([key, value]: [string, unknown]) => {
-      if (typeof value === 'string') return [key, toTestText(value)];
-      if (typeof value === 'object' && value !== null) return [key, toTestTexts(value)];
-      throw new Error(`Text "${key}" is not a string`);
-    }),
-  );
+/** The same tree of texts, in the test language. Lists stay lists, and `null` (no text) stays. */
+export function toTestTexts<T extends object>(tree: T): T {
+  const change = (value: unknown, key: string): unknown => {
+    if (typeof value === 'string') return toTestText(value);
+    if (value === null) return null;
+    if (typeof value === 'object') return toTestTexts(value);
+    throw new Error(`Text "${key}" is not a string`);
+  };
+  if (Array.isArray(tree)) return tree.map((value: unknown, n) => change(value, String(n))) as unknown as T;
+  return Object.fromEntries(Object.entries(tree).map(([key, value]) => [key, change(value, key)])) as T;
 }

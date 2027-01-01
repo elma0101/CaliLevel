@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { parseRoute, routeToHash, type PagesByTab, type Route } from '../core/routes';
+import { parentRoute, parseRoute, routeToHash, type PagesByTab, type Route } from '../core/routes';
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('hashchange', onChange);
@@ -15,7 +15,12 @@ export function openRoute(route: Route): void {
   window.location.hash = routeToHash(route);
 }
 
-/** Closes the open page. It leaves no history entry, so the browser's back does not reopen it. */
-export function closePage(route: Route): void {
-  window.location.replace(routeToHash({ tab: route.tab, page: null }));
+/** Shows this route in place of the open one: back does not return to the open one. */
+export function replaceRoute(route: Route): void {
+  window.location.replace(routeToHash(route));
+}
+
+/** Goes one level up. It leaves no history entry, so the browser's back does not reopen the page. */
+export function closePage(route: Route, pages: PagesByTab): void {
+  replaceRoute(parentRoute(route, pages));
 }

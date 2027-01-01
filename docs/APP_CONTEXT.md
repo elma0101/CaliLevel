@@ -8,11 +8,11 @@ A calisthenics app with three paths: Skills, Endurance and Weighted. People use 
 
 ## 2. What exists
 
-- Four tabs: Today (empty), Paths (three descriptions), History (saved workouts), Profile.
+- Four tabs: Today (empty), Paths (three descriptions, and the roadmaps of this build), History (saved workouts), Profile.
 - Storage of workouts, settings, backup export and import, deletion of all data.
-- The content of the muscle-up roadmap: 15 exercises, checked at every build. No screen shows it yet, and a normal build has only what the owner approved.
+- The content of the muscle-up roadmap: 15 exercises, checked at every build, with a page for the roadmap and for each exercise. A normal build has only what the owner approved.
 - English texts, ready for other languages.
-- Diagnostics, in test builds only: test language, test workouts, facts about the storage, a check of the storage, the list of drafts.
+- Diagnostics, in test builds only: test language, test workouts, facts about the storage, a check of the storage, the review of the content.
 
 Nothing creates real workouts yet: circuits, programs, a session player, timers and reminders come in later phases.
 
@@ -45,7 +45,9 @@ Keep files under about 300 lines.
 
 **Start-up** (`app/start.tsx`): texts, diagnostics (test builds), settings, then the store. `StoreGate` opens the store (after 2 seconds it says so in one line) and shows the app, or an error screen with "Try again". Features receive the store and settings as props and never create them.
 
-**Back button:** close the sheet, close the page, go to Today, exit (`core/backNavigation.ts`).
+**Pages** open over a tab and over each other: `#/paths/muscle-up/strict-pull-up`. `app/pages.ts` lists the pages of this build (those of the test tools come from `features/diagnostics`); any other address leads to Today. `PageStack` keeps the pages under the open one, hidden, so going back finds the same scroll position and focus. A link to an easier or harder exercise replaces the open one.
+
+**Back button:** close the sheet, go up one page, go to Today, exit (`core/backNavigation.ts`).
 
 ## 4. Storage of workouts
 
@@ -88,7 +90,10 @@ src/content/
 - **Checks:** `validateContent` (`core/content/validate.ts`) returns every problem at once, with file, id and field. It runs in `npm test` and stops every build.
 - **Approval:** an item is an exercise or a roadmap in one language, such as `exercise/strict-pull-up/en`. Its fingerprint is the SHA-256 of `{facts, texts}` as JSON with sorted keys. It is approved while `approvals.json` has that same fingerprint: any change to a text or a number makes it a draft again. A new field in a file changes its fingerprint too. `npm run content:status` shows the state.
 - **Normal builds** have a roadmap only if it and all of its exercises are approved in that language. The Vite plugin (`scripts/content/plugin.ts`) replaces each file by its approved part. **Test builds** have everything, and `virtual:content-review` gives the state of each item. `npm run check:content` proves both in CI.
-- App code imports `src/content/index.ts` only, never the JSON files.
+- App code imports `src/content/index.ts` only, never the JSON files. `textsIn` finds the texts of an item in the language of the user.
+- **Sets and standards in words** come from the numbers (`features/paths/wording.ts`) and `paths.json`. `counted` in the texts of an exercise is its name after a number, for each plural form of the language: "8 strict pull-ups". The checks ask for it when a standard counts the reps. It is shown on the roadmap, but approved with the exercise.
+- **Review** (test builds): the page of a draft has a bar with Approve and Needs a change. The answers are under the key `content_review_v1`, apart from the settings and the workouts. An answer has the fingerprint of what the owner saw, so it does not count for a later text. Until the saved answers are read, nothing can be saved over them: the pages offer "Try again". A saved value that is not a list of answers is first copied to `content_review_v1_damaged_1` (then `_2`, …). The rules are in `core/content/review.ts`; `npm run content:apply-review` writes the approvals.
+- Videos, pictures and session plans never go into `exercises.json`, the roadmap files or the texts. They get files of their own, linked by exercise or roadmap id, with their own approval. A new field in an approved item would make it a draft again, and the owner would have to approve everything a second time.
 
 **To add an exercise:**
 1. Get its facts and texts from the owner.
@@ -97,8 +102,6 @@ src/content/
 4. Run `npm test`.
 
 A new roadmap or language also needs its import in `index.ts`; a test finds it when it is missing.
-
-`tests/content/muscle-up-content.json` is the owner's original file. A test proves that `scripts/split-content.ts` changed nothing when it made the files above.
 
 ## 6. Settings
 
@@ -115,12 +118,15 @@ A new roadmap or language also needs its import in `index.ts`; a test finds it w
 ## 8. Languages
 
 - Every text is in `src/i18n/locales/en/`. A missing key fails the type check. Use plurals (`_one`, `_other`) and `{{count, number}}`; dates go through `formatDay`.
+- The test language also changes the content texts, including lists.
 - To add a language: its files, an entry in `i18n/`, and in the list of `ProfileScreen`. The language row appears when there are two.
 - The test language (`en-XB`) is made from English: right to left, longer, in `⟦ ⟧`. The browser tests use it to find texts written in the code.
 
 ## 9. Builds
 
 `__DIAGNOSTICS__` is on in `npm run dev` and in test builds, off in normal builds. `scripts/check-diagnostics.ts` proves it in CI.
+
+The browser tests use two builds in which nothing is approved (`--mode …nothing-approved`): a test build, and a normal one. So they do not depend on what the owner approves.
 
 The Android debug build is a separate app: id with `.test`, "Test" in its name, its own data. It is signed with `android/app/test-only.keystore`, which is public and **must never sign a release build** (`tests/signing.test.ts` and CI check it).
 

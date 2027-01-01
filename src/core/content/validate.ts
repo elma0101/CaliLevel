@@ -41,16 +41,18 @@ export function validateContent(raw: RawContent): Problem[] {
 
   const kinds = checkExercises(raw.exercises, reporter);
   const used = new Set<string>();
+  const inStandard = new Set<string>();
   const steps = new Map<string, string[]>();
   for (const [name, roadmap] of Object.entries(raw.roadmaps)) {
     const report = reporter(`roadmaps/${name}.json`, name);
     steps.set(name, checkRoadmap(roadmap, name, kinds, used, report));
+    for (const id of repsInStandards(roadmap, kinds)) inStandard.add(id);
   }
   for (const id of kinds.keys()) if (!used.has(id)) reporter('exercises.json', id)('id', 'is not used by any roadmap');
 
   for (const [language, texts] of Object.entries(raw.texts)) {
     const inFile = (name: string) => (id: string) => reporter(`texts/${language}/${name}.json`, id);
-    checkTexts(texts.exercises, [...kinds.keys()], inFile('exercises'), checkExerciseTexts);
+    checkTexts(texts.exercises, [...kinds.keys()], inFile('exercises'), (value, id, report) => checkExerciseTexts(value, inStandard.has(id), language, report));
     checkTexts(texts.roadmaps, [...steps.keys()], inFile('roadmaps'), (value, id, report) => checkRoadmapTexts(value, steps.get(id) ?? [], report));
   }
 
@@ -156,9 +158,21 @@ function checkTexts(value: unknown, ids: string[], reporter: (id: string) => Rep
   }
 }
 
-function checkExerciseTexts(value: unknown, _id: string, report: Report): void {
-  const texts = checkFields(value, '', EXERCISE_TEXTS, report);
+/** The exercises whose reps a standard counts. The roadmap can still be wrong in any way. */
+function repsInStandards(roadmap: unknown, kinds: Map<string, unknown>): string[] {
+  const listIn = (value: unknown, name: string): unknown[] => (isObject(value) && Array.isArray(value[name]) ? value[name] : []);
+  const ids = listIn(roadmap, 'steps').flatMap((step) => listIn(step, 'standard')).map((item) => (isObject(item) ? item.exerciseId : null));
+  return ids.filter((id) => typeof id === 'string').filter((id) => kinds.get(id) === 'reps');
+}
+
+function checkExerciseTexts(value: unknown, inStandard: boolean, language: string, report: Report): void {
+  const texts = checkFields(value, '', EXERCISE_TEXTS, report, ['counted']);
   if (!texts) return;
+  if (texts.counted !== undefined) {
+    const forms = new Intl.PluralRules(language).resolvedOptions().pluralCategories;
+    const counted = checkFields(texts.counted, 'counted', forms, report);
+    for (const form of forms) checkText(counted?.[form], `counted.${form}`, report);
+  } else if (inStandard) report('counted', 'is missing: a standard counts its reps');
   for (const name of ['name', 'how', 'easier', 'harder']) checkText(texts[name], name, report);
   for (const name of ['cues', 'mistakes', 'safety']) checkList(texts[name], name, report, (item, field) => checkText(item, field, report));
   if (!Array.isArray(texts.cues)) return;

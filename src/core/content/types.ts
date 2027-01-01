@@ -69,6 +69,11 @@ export interface Roadmap {
 
 export interface ExerciseTexts {
   name: string;
+  /**
+   * The name after a number, for each plural form of the language: "1 strict pull-up", "8 strict
+   * pull-ups". An exercise needs it when a standard counts its reps.
+   */
+  counted?: Partial<Record<Intl.LDMLPluralRule, string>>;
   how: string;
   cues: string[];
   mistakes: string[];
@@ -102,4 +107,16 @@ export interface Content {
 export function exerciseIdsOf(roadmap: Roadmap): string[] {
   const steps = roadmap.steps.flatMap((step) => [...step.exercises, ...step.standard]);
   return [...new Set([...roadmap.warmUp, ...roadmap.jointWork, ...steps].map((item) => item.exerciseId))];
+}
+
+/**
+ * The texts of one item in this language, or else in English, or else in any language that has
+ * them: an item of a build always has a text in one of its languages.
+ */
+export function textsIn<T>(content: Content, language: string, pick: (texts: LanguageTexts) => T | undefined): T {
+  for (const texts of [content.texts[language], content.texts.en, ...Object.values(content.texts)]) {
+    const found = texts && pick(texts);
+    if (found) return found;
+  }
+  throw new Error('An item of the content has no texts');
 }

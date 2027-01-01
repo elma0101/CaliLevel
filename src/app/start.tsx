@@ -16,7 +16,7 @@ export async function start(container: HTMLElement): Promise<void> {
     // Replaced by `false` in a normal build, which removes the import and its files.
     if (__DIAGNOSTICS__) {
       diagnostics = await import('../features/diagnostics');
-      diagnostics.install();
+      await diagnostics.install();
     }
     const settings = await createAppSettings();
     await settings.load(knownLanguages());

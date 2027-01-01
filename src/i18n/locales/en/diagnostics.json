@@ -38,15 +38,30 @@
       "cleanUp": "Empty the separate database"
     }
   },
-  "content": {
-    "title": "Content",
-    "intro": "Exercises and roadmaps. A normal build has only what was approved.",
-    "drafts_one": "{{count, number}} draft",
-    "drafts_other": "{{count, number}} drafts",
+  "review": {
+    "open": "Review content",
+    "title": "Review content",
+    "intro": "Open each item and read it. A normal build shows only what you approved.",
+    "left_one": "{{count, number}} item left to review",
+    "left_other": "{{count, number}} items left to review",
+    "roadmap": "Roadmap: {{name}}",
+    "unread": "Your earlier answers could not be read. Nothing was deleted.",
+    "copied": "Your earlier answers were damaged, so this list started empty. A copy of them was kept.",
+    "share": "Share my review",
+    "shared": "The review file was made.",
+    "notShared": "The review file could not be made. Try again.",
+    "draft": "Draft. {{state}}",
     "states": {
+      "not_reviewed": "Not reviewed",
       "approved": "Approved",
-      "changed": "Draft: changed since it was approved",
-      "never": "Draft: never approved"
-    }
+      "needs_change": "Needs a change",
+      "changed": "Changed since your answer"
+    },
+    "approve": "Approve",
+    "change": "Needs a change",
+    "note": "What must change?",
+    "save": "Save the note",
+    "cancel": "Cancel",
+    "failed": "Your answer could not be saved. Try again."
   }
 }

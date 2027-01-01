@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ReactNode } from 'react';
+import { content } from '../content';
 import { resolveBackAction } from '../core/backNavigation';
-import { TABS, type PagesByTab, type Tab } from '../core/routes';
+import { TABS, type Tab } from '../core/routes';
 import type { SessionStore } from '../core/sessionStore';
 import type { SettingsStore } from '../core/settings';
 import { HistoryScreen } from '../features/history/HistoryScreen';
@@ -11,6 +12,8 @@ import { tapLight } from '../platform/haptics';
 import { useNativeShell } from '../platform/useNativeShell';
 import { closeTopSheet, hasOpenSheet } from '../ui/sheetStack';
 import { TabBar } from '../ui/TabBar';
+import { addressesOf, pagesOf } from './pages';
+import { PageStack } from './PageStack';
 import { closePage, openRoute, useRoute } from './useRoute';
 
 /** Test builds only (see start.tsx). */
@@ -23,8 +26,9 @@ interface AppProps {
 }
 
 export function App({ store, settings, diagnostics }: AppProps) {
-  const pages = useMemo<PagesByTab>(() => (diagnostics ? { profile: [diagnostics.page] } : {}), [diagnostics]);
-  const route = useRoute(pages);
+  const pages = useMemo(() => pagesOf(content, diagnostics?.pages ?? null), [diagnostics]);
+  const addresses = useMemo(() => addressesOf(pages), [pages]);
+  const route = useRoute(addresses);
   const panels = useRef<Partial<Record<Tab, HTMLElement | null>>>({});
 
   useNativeShell({
@@ -32,7 +36,7 @@ export function App({ store, settings, diagnostics }: AppProps) {
       const action = resolveBackAction({ sheetOpen: hasOpenSheet(), route });
       if (action === 'exit') return 'exit';
       if (action === 'close_sheet') closeTopSheet();
-      else if (action === 'close_page') closePage(route);
+      else if (action === 'close_page') closePage(route, addresses);
       else openRoute({ tab: 'today', page: null });
       return 'handled';
     },
@@ -46,7 +50,7 @@ export function App({ store, settings, diagnostics }: AppProps) {
 
   const screens: Record<Tab, ReactNode> = {
     today: <TodayScreen />,
-    paths: <PathsScreen />,
+    paths: <PathsScreen content={content} onOpenRoadmap={(id) => openRoute({ tab: 'paths', page: id })} />,
     history: <HistoryScreen store={store} active={route.tab === 'history'} />,
     profile: (
       <ProfileScreen store={store} settings={settings} appName={__APP_NAME__} version={__APP_VERSION__}>
@@ -76,7 +80,7 @@ export function App({ store, settings, diagnostics }: AppProps) {
         </main>
         <TabBar active={route.tab} onSelect={selectTab} />
       </div>
-      {diagnostics && route.page === diagnostics.page && <diagnostics.Page store={store} onBack={() => closePage(route)} />}
+      <PageStack route={route} pages={pages} addresses={addresses} content={content} store={store} diagnostics={diagnostics} />
     </div>
   );
 }

@@ -28,7 +28,8 @@ npm run dev
 | `npm run build:mobile:test` | The same with Diagnostics and the test language |
 | `npm run check:diagnostics -- dist` | Fails if a normal build contains diagnostics |
 | `npm run content:status` | Lists the exercises and roadmaps that are approved, changed since, or never approved |
-| `npm run check:content -- dist` | Fails if a normal build contains a text of a draft |
+| `npm run check:content -- dist` | Fails if a normal build contains a text of a draft, or misses an approved one |
+| `npm run content:apply-review -- <file>` | Writes the approvals of a review file (see below) |
 
 An APK on your own machine:
 
@@ -36,6 +37,13 @@ An APK on your own machine:
 npm run build:mobile:test
 cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Reviewing the content
+
+1. In a test build, open **Profile › Diagnostics › Review content**. Open each item, then choose **Approve** or **Needs a change**.
+2. **Share my review** makes `content-review-YYYY-MM-DD.json`. Bring it to the computer.
+3. `npm run content:apply-review -- <file>` writes the approvals to `src/content/approvals.json`, and prints the notes. It never changes a text.
+4. Commit `approvals.json`. When the roadmap and all of its exercises are approved, a normal build contains it.
 
 ## The test APK from CI
 

@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, parseSettings, type Settings, type SettingsStore } from '../../core/settings';
-import { isNativeApp } from '../platform';
 import { SerialQueue } from '../storage/serialQueue';
-import { createLocalStorageAdapter, createPreferencesAdapter, type StorageAdapter } from './storageAdapter';
+import type { StorageAdapter } from './storageAdapter';
+import { createDeviceAdapter } from './deviceAdapter';
 
 const KEY = 'app_settings_v1';
 
@@ -44,9 +44,6 @@ export class AppSettings implements SettingsStore {
   }
 }
 
-/** Preferences in the app, localStorage on the web. */
 export async function createAppSettings(): Promise<AppSettings> {
-  if (!isNativeApp()) return new AppSettings(createLocalStorageAdapter(window.localStorage));
-  const { Preferences } = await import('@capacitor/preferences');
-  return new AppSettings(createPreferencesAdapter(Preferences));
+  return new AppSettings(await createDeviceAdapter());
 }
